@@ -472,3 +472,18 @@ Superseded by D240–D244 (Round 38): B27 was re-scoped to a simpler To ship lis
 | D256 | Link input | A link accepts an @handle or a full link for that site only, and is stored as a clean profile URL. The WhatsApp number accepts a South African number and is stored in +27 format. Anything else is refused with a message. |
 | D257 | Where it is edited | The logo and links are added as sections on the existing Business details page, which is renamed Business profile. |
 | D258 | Gating and records (B29) | Gated by `seller.profile`, `seller.logo` and `seller.social_links`, which become implemented. Logo and link changes are audited. Help covers the business profile, logo and links. Paid palettes and layouts stay in B43 (BR02). |
+
+## Round 40 — Buyer links (B30) (2026-12-04)
+
+| ID | Question | Decision |
+|----|----------|----------|
+| D259 | Link shape | One buyer link per order instead of separate order, tracking and receipt links (narrows WB01 for the pilot). It follows the order: items and total; EFT details and reference while unpaid; then paid, packed, shipped or collected with courier and tracking; and the receipt PDF once issued. Request, offer, checkout and care links come with their batches (B28, B31, B40). |
+| D260 | Bank details | Owners add bank name, account holder, account number, branch code and account type on Business profile. The link shows them, with the order reference to pay against, only while the order isn't paid in full. Without bank details the link says to ask the seller how to pay. |
+| D261 | Lifetime | A link works while the order is open and for 90 days after it ships, is collected or is cancelled. The seller can revoke it and make a new one at any time; a revoked or expired link shows a plain "no longer available" page. |
+| D262 | Token | A high-entropy random token, stored encrypted with a lookup digest, so Copy buyer link always gives the same link until it is revoked. The token grants only that order's page and receipt. |
+| D263 | Proof of payment | The buyer pays by EFT with the order reference and sends proof on WhatsApp; the link has a WhatsApp button when the seller shows a WhatsApp number (D252). The seller records the payment as now (B23). No upload on the link. |
+| D264 | Personal data | The link shows the buyer's first name, and Pickup or the delivery town only: no phone, street address, notes, costs or holds. Pages are noindex, no-store and no-referrer, and link previews show only the business name (WB01). |
+| D265 | Buyer actions | View only: the buyer reads the order, pays by EFT and downloads the receipt. Changes go through WhatsApp. |
+| D266 | Seller side | Copy buyer link on the order page, To ship cards and Closeout orders, and Revoke and new link on the order page. Owners and managers only; host/packers never see the link (D198). Making and revoking are audited. |
+| D267 | Identity | The page shows the business logo, name and shown links (D250), and the seller as the party the buyer deals with. |
+| D268 | Gating (B30) | Gated by `buyer.order_link` and `buyer.receipt_link`. `buyer.tracking_link` depends on `shipping.manual` instead of `shipping.tracking`, since tracking in the pilot is the order's courier and reference (D243). All three become implemented, with a help topic. |

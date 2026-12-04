@@ -47,7 +47,7 @@ pilot readiness. Batches marked "After pilot" wait for feedback from real seller
 | B27 | To ship list, order slips, pickup and manual tracking | PK01, PK02, SH (manual), D240–D244 | B22 | Done (re-scoped, D229–D238 superseded) |
 | B28 | Plant requests, offers and Wanted List | RQ01, RQ02, WL01 | B19, B21 | Planned |
 | B29 | Seller business profile and standard branding | BR01, D250–D258 | B02 | Done |
-| B30 | Buyer links (order, tracking, receipt, EFT details) | WB01, D247 | B22, B23 | Planned |
+| B30 | Buyer links (order, tracking, receipt, EFT details) | WB01, D247, D259–D268 | B22, B23 | Discussed |
 | B31 | Care sheets, care packs, PDF, QR labels (seller-written templates until the library, B18, exists) | CP01, CP02, QR01 | B22 | After pilot (D248) |
 | B32 | Copy to collection from a care pack (after the collector domain) | CP03, BY04 | B31, B10 | After pilot (D248, D249) |
 | B33 | Plant Sitter | PS01, PS02 | B14 | After pilot (D249) |
@@ -1279,3 +1279,37 @@ name so they don't show as stale. The page keeps its `business_details` route bu
 titled Business profile. Help topic `logo-and-links` is new, and `business-details` and
 `order-payments` were reworded, so all three need review. image_processing 2.x no longer
 pulls in ruby-vips, so it is now in the Gemfile.
+
+### B30 Buyer links — discussed 2026-12-04
+
+**Scope**
+- **One link per order (WB01, D259, D262):** a random token stored encrypted with a lookup
+  digest, so Copy buyer link always gives the same link until it's revoked. The page shows
+  items and total; EFT details and the order reference while unpaid; then paid, packed,
+  shipped or collected with courier and tracking; and the receipt PDF once issued.
+- **Bank details (D247, D260):** bank name, account holder, account number, branch code
+  and account type on Business profile, shown only while the order isn't paid in full.
+- **Proof of payment (D263):** the buyer sends it on WhatsApp, with a button when the
+  seller shows a WhatsApp number; the seller records the payment as now.
+- **Lifetime (D261):** open orders, and 90 days after shipping, collection or cancelling.
+  Revoke and new link on the order page.
+- **Privacy (D264, D265):** first name and Pickup or delivery town only; view only;
+  noindex, no-store, no-referrer; previews show only the business name.
+- **Seller side and identity (D266, D267):** Copy buyer link on the order page, To ship
+  and Closeout, for owners and managers; audited. The page shows the logo, name and links.
+- **Gating (D268):** `buyer.order_link`, `buyer.receipt_link` and `buyer.tracking_link`
+  (now depending on `shipping.manual`) become implemented, with a help topic.
+
+**Deferred:** request and offer links (B28), care links (B31), checkout (B40, B41),
+pre-filled WhatsApp messages (B45), proof-of-payment upload, buyer address changes.
+
+**Acceptance:**
+- An unpaid order's link shows the total, bank details and the order reference.
+- Once the order is paid in full, the bank details are gone and the receipt can be downloaded.
+- A shipped order's link shows the courier and tracking reference.
+- Copy buyer link twice gives the same link; after Revoke, the old link shows "no longer
+  available" and the new one works.
+- A link stops working 90 days after the order is shipped, collected or cancelled.
+- The page never shows the buyer's phone, street address, notes, costs or holds.
+- A link for one order can't open another order or its receipt.
+- Host/packers can't copy or revoke links.
