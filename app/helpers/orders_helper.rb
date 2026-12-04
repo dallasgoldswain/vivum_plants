@@ -9,6 +9,17 @@ module OrdersHelper
     tag.span(Order::Payments::PAYMENT_STATES.fetch(order.payment_state), class: order.fully_paid? ? "badge-secondary" : "badge-outline")
   end
 
+  # Where the order stands, in the buyer's words (D259).
+  def buyer_order_status(order)
+    if order.cancelled? then "Cancelled"
+    elsif order.fulfilled? then order.pickup? ? "Collected" : "Shipped"
+    elsif order.packed? then "Packed"
+    elsif order.fully_paid? then "Paid"
+    elsif order.any_payment? then "Part paid"
+    else "Waiting for payment"
+    end
+  end
+
   # Items on the business's stock with what's available, for the add-a-line list.
   def order_item_options(items)
     items.map do |item|

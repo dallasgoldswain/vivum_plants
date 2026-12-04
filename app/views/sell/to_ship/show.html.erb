@@ -67,6 +67,7 @@
         <% end %>
 
         <%= link_to "Slip", sell_order_slip_path(order), class: "btn-sm-ghost", data: { turbo: false } %>
+        <%= render "sell/orders/buyer_link", order: order %>
       </div>
 
       <%= form_with url: sell_order_fulfilment_path(order), class: "form flex flex-wrap items-end gap-2" do |form| %>

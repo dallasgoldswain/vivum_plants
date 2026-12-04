@@ -1,0 +1,14 @@
+<% if capability?("buyer.order_link") && allowed_to?(:update?, order) %>
+  <% link = order.buyer_link!(Current.user) %>
+
+  <% if link.usable? %>
+    <span
+      class="inline-flex items-center gap-2"
+      data-controller="copy"
+      data-copy-text-value="<%= buyer_order_url(link.token) %>"
+    >
+      <button type="button" class="btn-sm-ghost" data-action="copy#copy">Copy buyer link</button>
+      <span data-copy-target="status" role="status"></span>
+    </span>
+  <% end %>
+<% end %>

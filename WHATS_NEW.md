@@ -127,6 +127,9 @@ The first version of VIVUM Plants, for our pilot collectors and sellers.
 - Add your logo and your Instagram, Facebook, YouTube and WhatsApp links in Business
   profile. Your sale cards, receipts and slips show them, and you choose which links
   appear. No paid plan needed.
+- Send each buyer one link to their order. It shows what they bought and your bank details
+  with the order number to pay against, then their tracking number and receipt once it's
+  on its way. Copy it from the order, To ship or Closeout.
 - Move a plant from your own collection into your business's stock, and back again while
   nothing is held. Its history stays with the plant.
 - Find short guides under Help, search them, or use the Help link beside a page's heading.

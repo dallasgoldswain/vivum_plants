@@ -8,6 +8,7 @@ class Order < ApplicationRecord
   include Order::Returns
   include Order::LiveSale
   include Order::Packing
+  include Order::BuyerLink
 
   STATES = %w[ draft reserved fulfilled cancelled ].freeze
   OPEN_STATES = %w[ draft reserved ].freeze

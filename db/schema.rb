@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_28_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -612,6 +612,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_100000) do
     t.check_constraint "unit_price_cents >= 0 AND agreed_price_cents >= 0", name: "order_lines_prices_not_negative"
   end
 
+  create_table "order_links", force: :cascade do |t|
+    t.bigint "order_id", null: false
+    t.string "token", null: false
+    t.string "token_digest", null: false
+    t.bigint "created_by_id"
+    t.datetime "revoked_at"
+    t.bigint "revoked_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_order_links_on_created_by_id"
+    t.index ["order_id"], name: "index_order_links_on_order_id"
+    t.index ["order_id"], name: "index_order_links_one_active_per_order", unique: true, where: "(revoked_at IS NULL)"
+    t.index ["revoked_by_id"], name: "index_order_links_on_revoked_by_id"
+    t.index ["token_digest"], name: "index_order_links_on_token_digest", unique: true
+  end
+
   create_table "order_payments", force: :cascade do |t|
     t.bigint "order_id", null: false
     t.string "kind", default: "payment", null: false
@@ -1009,6 +1025,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_100000) do
     t.boolean "show_youtube", default: true, null: false
     t.boolean "show_whatsapp", default: true, null: false
     t.string "card_link"
+    t.string "bank_name"
+    t.string "bank_account_holder"
+    t.string "bank_account_number"
+    t.string "bank_branch_code"
+    t.string "bank_account_type"
     t.index ["plan_id"], name: "index_sellers_on_plan_id"
   end
 
@@ -1238,6 +1259,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_100000) do
   add_foreign_key "order_lines", "sale_lots", on_delete: :nullify
   add_foreign_key "order_lines", "stock_holds"
   add_foreign_key "order_lines", "stock_items"
+  add_foreign_key "order_links", "orders", on_delete: :cascade
+  add_foreign_key "order_links", "users", column: "created_by_id", on_delete: :nullify
+  add_foreign_key "order_links", "users", column: "revoked_by_id", on_delete: :nullify
   add_foreign_key "order_payments", "orders"
   add_foreign_key "order_payments", "users", column: "recorded_by_id", on_delete: :nullify
   add_foreign_key "order_payments", "users", column: "voided_by_id", on_delete: :nullify

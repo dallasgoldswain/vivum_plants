@@ -47,7 +47,7 @@ pilot readiness. Batches marked "After pilot" wait for feedback from real seller
 | B27 | To ship list, order slips, pickup and manual tracking | PK01, PK02, SH (manual), D240–D244 | B22 | Done (re-scoped, D229–D238 superseded) |
 | B28 | Plant requests, offers and Wanted List | RQ01, RQ02, WL01 | B19, B21 | Planned |
 | B29 | Seller business profile and standard branding | BR01, D250–D258 | B02 | Done |
-| B30 | Buyer links (order, tracking, receipt, EFT details) | WB01, D247, D259–D268 | B22, B23 | Discussed |
+| B30 | Buyer links (order, tracking, receipt, EFT details) | WB01, D247, D259–D268 | B22, B23 | Done |
 | B31 | Care sheets, care packs, PDF, QR labels (seller-written templates until the library, B18, exists) | CP01, CP02, QR01 | B22 | After pilot (D248) |
 | B32 | Copy to collection from a care pack (after the collector domain) | CP03, BY04 | B31, B10 | After pilot (D248, D249) |
 | B33 | Plant Sitter | PS01, PS02 | B14 | After pilot (D249) |
@@ -1280,7 +1280,7 @@ titled Business profile. Help topic `logo-and-links` is new, and `business-detai
 `order-payments` were reworded, so all three need review. image_processing 2.x no longer
 pulls in ruby-vips, so it is now in the Gemfile.
 
-### B30 Buyer links — discussed 2026-12-04
+### B30 Buyer links — discussed and built 2026-12-04
 
 **Scope**
 - **One link per order (WB01, D259, D262):** a random token stored encrypted with a lookup
@@ -1313,3 +1313,13 @@ pre-filled WhatsApp messages (B45), proof-of-payment upload, buyer address chang
 - The page never shows the buyer's phone, street address, notes, costs or holds.
 - A link for one order can't open another order or its receipt.
 - Host/packers can't copy or revoke links.
+
+**Built notes:** `OrderLink` stores the token with `encrypts` and a SHA-256 digest for
+lookup; a partial unique index keeps one active link per order. `Order::BuyerLink` makes
+the link the first time a member sees it (`buyer_link!`) and `renew_buyer_link!` revokes
+and replaces it. `OrderLinksController` serves `/o/:token` and `/o/:token/receipt` on
+the public layout, renders a 410 page for revoked or expired links, and checks the
+seller's `buyer.*` flags. `Seller::BankDetails` holds the bank fields, with the account
+number encrypted; the Business profile shows them when `buyer.order_link` is on. The
+WhatsApp button uses the seller's shown WhatsApp link with a short pre-filled note; the
+full message templates stay in B45. Help topic `buyer-links` needs review.

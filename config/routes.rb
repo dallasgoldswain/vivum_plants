@@ -111,6 +111,8 @@ Rails.application.routes.draw do
   # A buyer confirms their number (BY03, D173): opens without signing in.
   get "v/:token", to: "buyer_verifications#show", as: :buyer_verification
   post "v/:token", to: "buyer_verifications#update"
+  get "o/:token", to: "order_links#show", as: :buyer_order
+  get "o/:token/receipt", to: "order_links#receipt", as: :buyer_order_receipt
 
   namespace :sell do
     root "home#show"
@@ -171,6 +173,7 @@ Rails.application.routes.draw do
         resource :split, only: :create
         resource :fulfilment, only: :create
         resource :packing, only: %i[ create destroy ]
+        resource :buyer_link, only: :destroy
         resource :slip, only: :show
         resources :payments, only: :create do
           post :void, on: :member

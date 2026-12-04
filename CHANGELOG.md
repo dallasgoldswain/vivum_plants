@@ -389,6 +389,17 @@ Unreleased. Reference PRD requirement or decision IDs (e.g. SO02, D35) where the
   flags them stale. Receipt snapshots keep the logo blob and shown links; the PDF draws
   them. Slips show the logo. `seller.profile`, `seller.logo` and `seller.social_links`
   marked implemented; help topic `logo-and-links`.
+- Buyer links (B30, WB01, D259–D268): `order_links` with an encrypted random token and a
+  SHA-256 lookup digest, one active link per order (partial unique index). `/o/:token`
+  shows the order to the buyer without signing in: items and total, EFT bank details and
+  the reference while unpaid, status, courier and tracking once shipped, and the receipt
+  PDF at `/o/:token/receipt`. Only the first name and delivery town are shown; pages are
+  noindex, no-store and no-referrer. A link works while the order is open and for 90 days
+  after it ships, is collected or is cancelled. Copy buyer link on the order, To ship and
+  Closeout; New buyer link revokes the old one; both audited. Bank details on Business
+  profile, with the account number encrypted. `buyer.order_link`, `buyer.receipt_link` and
+  `buyer.tracking_link` (now depending on `shipping.manual`) marked implemented; help topic
+  `buyer-links`.
 - Git `pre-push` hook (`.githooks/pre-push`, installed by `bin/setup`) running Brakeman,
   bundler-audit with `--update`, and importmap audit before each push.
 - Docs: PRD v1.3 and the decision log (D01–D44).

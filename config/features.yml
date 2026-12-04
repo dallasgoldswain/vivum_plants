@@ -125,9 +125,9 @@ shipping.bob_go: { domain: shipping, state: pilot, depends_on: [seller.packing],
 shipping.tracking: { domain: shipping, state: core, depends_on: [seller.orders], description: "Shipment status tracking" }
 
 # --- Buyer pages ---
-buyer.order_link: { domain: buyer, state: core, depends_on: [seller.orders], description: "Buyer order review link (WB01)" }
-buyer.tracking_link: { domain: buyer, state: core, depends_on: [shipping.tracking], description: "Buyer tracking link (WB01)" }
-buyer.receipt_link: { domain: buyer, state: core, depends_on: [seller.receipts], description: "Buyer receipt link (WB01)" }
+buyer.order_link: { domain: buyer, state: core, implemented: true, depends_on: [seller.orders], description: "Buyer order link with EFT details (WB01, D259)" }
+buyer.tracking_link: { domain: buyer, state: core, implemented: true, depends_on: [buyer.order_link, shipping.manual], description: "Courier and tracking on the buyer order link (WB01, D268)" }
+buyer.receipt_link: { domain: buyer, state: core, implemented: true, depends_on: [buyer.order_link, seller.receipts], description: "Receipt download on the buyer order link (WB01, D259)" }
 buyer.phone_verification: { domain: buyer, state: core, implemented: true, depends_on: [seller.buyers], description: "Buyer phone verification by link (BY03)" }
 
 # --- Care handover ---

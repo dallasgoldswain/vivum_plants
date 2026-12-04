@@ -110,6 +110,44 @@
         </fieldset>
       <% end %>
 
+      <% if capability?("buyer.order_link") %>
+        <fieldset class="grid gap-3" id="bank">
+          <legend class="text-sm font-medium">Bank details for EFT</legend>
+
+          <p class="vv-caption">
+            Buyer links show these, with the order reference, until the order is
+            paid.
+          </p>
+
+          <div class="grid gap-3 sm:grid-cols-2">
+            <div class="grid gap-1">
+              <%= form.label :bank_name, "Bank" %>
+              <%= form.text_field :bank_name, maxlength: 60, placeholder: "e.g. FNB" %>
+            </div>
+
+            <div class="grid gap-1">
+              <%= form.label :bank_account_holder, "Account holder" %>
+              <%= form.text_field :bank_account_holder, maxlength: 120 %>
+            </div>
+
+            <div class="grid gap-1">
+              <%= form.label :bank_account_number, "Account number" %>
+              <%= form.text_field :bank_account_number, maxlength: 20, inputmode: "numeric", autocomplete: "off" %>
+            </div>
+
+            <div class="grid gap-1">
+              <%= form.label :bank_branch_code, "Branch code" %>
+              <%= form.text_field :bank_branch_code, maxlength: 7, inputmode: "numeric", placeholder: "e.g. 250655" %>
+            </div>
+
+            <div class="grid gap-1">
+              <%= form.label :bank_account_type, "Account type" %>
+              <%= form.select :bank_account_type, Seller::BankDetails::ACCOUNT_TYPES.invert, { include_blank: "Not shown" } %>
+            </div>
+          </div>
+        </fieldset>
+      <% end %>
+
       <div><%= form.submit "Save", class: "btn" %></div>
     <% end %>
   </section>

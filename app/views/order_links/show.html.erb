@@ -1,0 +1,168 @@
+<% content_for :title, "#{@seller.name} · VIVUM Plants" %>
+
+<% links = @seller.shown_links %>
+<% whatsapp = links.find { it.key == "whatsapp" } %>
+
+<header class="grid gap-2" id="seller">
+  <% if @seller.logo_shown? %>
+    <%= image_tag @seller.logo, alt: "#{@seller.name} logo", class: "max-h-20 max-w-56 object-contain" %>
+  <% end %>
+
+  <p class="vv-kicker"><%= @seller.name %></p>
+
+  <% if links.any? %>
+    <p class="vv-caption flex flex-wrap gap-3">
+      <%# Link URLs are only ever built by Seller::Identity from https patterns (D256). %>
+      <% links.each do |link| %>
+        <%= tag.a "#{link.name} #{link.text}", href: link.url, rel: "noopener noreferrer", target: "_blank", class: "underline underline-offset-4" %>
+      <% end %>
+    </p>
+  <% end %>
+</header>
+
+<div class="card" id="order">
+  <header>
+    <h1 class="vv-h3 flex flex-wrap items-center gap-2">
+      Order <%= @order.reference %>
+      <span class="badge-secondary" id="status"><%= buyer_order_status(@order) %></span>
+    </h1>
+
+    <p>
+      For <%= @order.buyer_first_name %> ·
+      <%= @order.pickup? ? "Pickup" : [ "Delivery", @order.delivery_town ].compact.join(" to ") %>
+    </p>
+  </header>
+
+  <section class="grid gap-3">
+    <ul class="grid gap-2 text-sm" id="lines">
+      <% @order.active_lines.each do |line| %>
+        <li class="flex flex-wrap justify-between gap-2">
+          <span>
+            <%= line.quantity %> × <%= line.description %>
+            <span class="vv-caption"><%= rands(line.unit_price_cents) %> each</span>
+          </span>
+
+          <span class="font-medium"><%= rands(line.total_cents) %></span>
+        </li>
+      <% end %>
+    </ul>
+
+    <dl class="grid gap-1 text-sm">
+      <% if @order.shipping_cents.positive? %>
+        <div class="flex justify-between gap-2">
+          <dt>Shipping</dt>
+          <dd><%= rands(@order.shipping_cents) %></dd>
+        </div>
+      <% end %>
+
+      <% if @order.discount_cents.positive? %>
+        <div class="flex justify-between gap-2">
+          <dt>Discount</dt>
+          <dd>−<%= rands(@order.discount_cents) %></dd>
+        </div>
+      <% end %>
+
+      <div class="flex justify-between gap-2 font-semibold">
+        <dt>Total</dt>
+        <dd id="total"><%= rands(@order.total_cents) %></dd>
+      </div>
+
+      <% if @order.any_payment? %>
+        <div class="flex justify-between gap-2">
+          <dt>Paid</dt>
+          <dd><%= rands(@order.paid_cents) %></dd>
+        </div>
+      <% end %>
+    </dl>
+  </section>
+</div>
+
+<% if !@order.cancelled? && !@order.fully_paid? %>
+  <div class="card" id="pay">
+    <header>
+      <h2>Pay <%= rands(@order.balance_cents) %> by EFT</h2>
+
+      <p>
+        Use <strong><%= @order.reference %></strong> as the reference, then send
+        your proof of payment to <%= @seller.name %> on WhatsApp.
+      </p>
+    </header>
+
+    <section class="grid gap-3">
+      <% if @seller.bank_details? %>
+        <dl class="grid gap-1 text-sm" id="bank">
+          <div class="flex flex-wrap justify-between gap-2">
+            <dt>Bank</dt>
+            <dd><%= @seller.bank_name %></dd>
+          </div>
+
+          <% if @seller.bank_account_holder %>
+            <div class="flex flex-wrap justify-between gap-2">
+              <dt>Account holder</dt>
+              <dd><%= @seller.bank_account_holder %></dd>
+            </div>
+          <% end %>
+
+          <div class="flex flex-wrap justify-between gap-2">
+            <dt>Account number</dt>
+            <dd class="font-mono"><%= @seller.bank_account_number %></dd>
+          </div>
+
+          <% if @seller.bank_branch_code %>
+            <div class="flex flex-wrap justify-between gap-2">
+              <dt>Branch code</dt>
+              <dd class="font-mono"><%= @seller.bank_branch_code %></dd>
+            </div>
+          <% end %>
+
+          <% if @seller.bank_account_type %>
+            <div class="flex flex-wrap justify-between gap-2">
+              <dt>Account type</dt>
+
+              <dd>
+                <%= Seller::BankDetails::ACCOUNT_TYPES[@seller.bank_account_type] %>
+              </dd>
+            </div>
+          <% end %>
+
+          <div class="flex flex-wrap justify-between gap-2">
+            <dt>Reference</dt>
+            <dd class="font-mono"><%= @order.reference %></dd>
+          </div>
+        </dl>
+      <% else %>
+        <p id="bank">Ask <%= @seller.name %> how to pay.</p>
+      <% end %>
+
+      <% if whatsapp %>
+        <div>
+          <%= link_to "Send proof on WhatsApp", "#{whatsapp.url}?text=#{ERB::Util.url_encode("Proof of payment for #{@order.reference}")}", rel: "noopener noreferrer", target: "_blank", class: "btn" %>
+        </div>
+      <% end %>
+    </section>
+  </div>
+<% end %>
+
+<% if @order.fulfilled? && @order.shipping? && (@order.courier.present? || @order.tracking_reference.present?) && capability_for_seller?("buyer.tracking_link") %>
+  <div class="card" id="tracking">
+    <header>
+      <h2>On its way</h2>
+
+      <p>
+        <%= [ @order.courier, @order.tracking_reference ].compact_blank.join(" · tracking ") %>
+      </p>
+    </header>
+  </div>
+<% end %>
+
+<% if @order.receipt && capability_for_seller?("buyer.receipt_link") %>
+  <div class="card" id="receipt">
+    <header>
+      <h2><%= @order.receipt.title %> <%= @order.receipt.reference %></h2>
+    </header>
+
+    <section>
+      <%= link_to "Download #{@order.receipt.title.downcase}", buyer_order_receipt_path(params[:token]), class: "btn-outline", data: { turbo: false } %>
+    </section>
+  </div>
+<% end %>

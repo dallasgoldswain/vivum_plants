@@ -28,6 +28,13 @@
       <% end %>
     </p>
   </div>
+
+  <% if capability?("buyer.order_link") %>
+    <div class="flex flex-wrap items-center gap-2" id="buyer_link">
+      <%= render "sell/orders/buyer_link", order: @order %>
+      <%= button_to "New buyer link", sell_order_buyer_link_path(@order), method: :delete, class: "btn-sm-ghost", form: { data: { turbo_confirm: "The link the buyer has now will stop working. Make a new one?" } } %>
+    </div>
+  <% end %>
 </div>
 
 <% if @order.needs_review? %>
