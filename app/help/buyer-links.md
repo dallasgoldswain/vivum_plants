@@ -6,6 +6,8 @@ audience: seller
 capabilities: [buyer.order_link, buyer.tracking_link, buyer.receipt_link, seller.orders]
 prerequisites: [orders, business-details]
 keywords: [buyer link, order link, link, share order, eft, bank details, bank, account number, branch code, reference, proof of payment, pop, tracking, receipt, whatsapp]
+reviewed: 2026-12-04
+reviewed_digest: a32f074ca02f2c53b3e112df6582093aff47c549a29ab5266516f52d2675eba9
 ---
 
 Each order has one link for the buyer. Choose **Copy buyer link** on the order, on
