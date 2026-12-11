@@ -500,3 +500,16 @@ Superseded by D240–D244 (Round 38): B27 was re-scoped to a simpler To ship lis
 | D274 | Editing | Owners edit the templates in a Messages section on Business profile. Changes are audited, like the links (D254). |
 | D275 | Use and records | Owners and managers only, as with Copy buyer link (D266); host/packers never see them. Each tap is audited as a message opened, since VIVUM can't see whether it was sent. |
 | D276 | Gating (B45) | Gated by a new `whatsapp.message_links` flag (core, implemented) that depends on `buyer.order_link`, with a help topic. `whatsapp.outbound` stays for the Cloud API (B38). |
+
+## Round 42 — Paste-to-claims (B46) (2026-12-11)
+
+| ID | Question | Decision |
+|----|----------|----------|
+| D277 | Input | The seller pastes messages copied from the WhatsApp group into a live session. VIVUM reads each message's time, sender and text in the iPhone and Android copy formats. Chat export files are not accepted. |
+| D278 | Results | Comments become Quick Claim claims on the session's fixed-price claim items (D214). Auction bids stay in Host View. |
+| D279 | Item match | A stock code (such as S-0012) or a claim item number (such as #3) in the comment picks the item, with an optional quantity. A bare "mine" or "claim" is shown for the seller to choose the item. |
+| D280 | Order | Confirmed claims are applied oldest message first. Claims beyond the available units join the waitlist, as with Quick Claim (D215). |
+| D281 | Buyer match | A phone number matches the seller's buyer with that number. A name matches an existing alias in the session's group. Anything else is offered as a new alias. Names never merge with buyers automatically (D172). |
+| D282 | Confirming | A review table shows one row per comment with its sender, buyer, item and quantity. Clear matches are ticked; unclear rows need a choice. One Confirm makes the ticked claims. Nothing is claimed before Confirm. |
+| D283 | Repeats and privacy | Each claim keeps its message's time and sender as the message reference, so a message pasted again shows as already claimed and is skipped. The pasted text itself isn't stored. |
+| D284 | Roles and gating (B46) | Owners, managers and the session's host can paste, as with Quick Claim (D217). Gated by a new `sales.paste_claims` flag (core, implemented) that depends on `sales.quick_claim`. Claims are audited as now, marked as pasted. Help covers pasting claims. |

@@ -52,7 +52,7 @@ pilot readiness. Batches marked "After pilot" wait for feedback from real seller
 | B32 | Copy to collection from a care pack (after the collector domain) | CP03, BY04 | B31, B10 | After pilot (D248, D249) |
 | B33 | Plant Sitter | PS01, PS02 | B14 | After pilot (D249) |
 | B45 | WhatsApp message links (wa.me, pre-filled) | WA03 (lite), D245, D269–D276 | B30 | Discussed |
-| B46 | Paste-to-claims from WhatsApp group comments | LS02, D246 | B25 | Planned |
+| B46 | Paste-to-claims from WhatsApp group comments | LS02, D246, D277–D284 | B25 | Discussed |
 
 ## Phase 3 — Collector domain
 
@@ -1366,3 +1366,37 @@ template, dropping empty values and blank lines. The button posts to
 To ship, so To ship lists today's shipped orders under **Shipped today** with the shipped
 message, which is how To ship offers it (D270). A buyer needs a valid E.164 phone number for
 a button. Help topic `whatsapp-messages` reviewed.
+
+### B46 Paste-to-claims — discussed 2026-12-11
+
+**Scope**
+- **Paste (D277):** on a live session, the seller pastes messages copied from the WhatsApp
+  group. VIVUM reads each message's time, sender and text in the iPhone and Android copy
+  formats.
+- **Claims only (D278, D279):** a stock code or claim item number in a comment picks the
+  claim item, with an optional quantity. A bare "mine" or "claim" needs the seller to
+  choose the item. Auction bids stay in Host View.
+- **Buyers (D281):** a phone number matches a buyer; a name matches an alias in the
+  session's group; anything else is offered as a new alias. Never an automatic merge.
+- **Review and confirm (D282, D280):** a table with one row per comment; clear matches are
+  ticked, unclear rows need a choice. Confirm applies ticked claims oldest message first,
+  with the waitlist for claims beyond the available units.
+- **Repeats and privacy (D283):** the message time and sender are the claim's message
+  reference, so a repeated message is skipped. The pasted text isn't stored.
+- **Roles and gating (D284):** owners, managers and the session's host; new
+  `sales.paste_claims` flag depending on `sales.quick_claim`; claims audited as pasted;
+  help topic.
+
+**Deferred:** chat export files; auction bids from comments; AI reading of free text;
+the WhatsApp Cloud API (B38, B39).
+
+**Acceptance:**
+- Pasting iPhone and Android copied messages lists each comment with its time and sender.
+- "S-0012 mine" from a known phone number is ticked with that buyer and item.
+- A bare "mine" isn't ticked until the seller chooses an item.
+- An unknown name is offered as a new alias, never matched to a buyer by name.
+- With one unit and two claims, the earlier message gets it and the later one joins the
+  waitlist, whatever order they were pasted in.
+- Pasting the same messages again claims nothing new.
+- Nothing is claimed before Confirm, and the pasted text isn't kept.
+- A host/packer can paste only for sessions they host.
