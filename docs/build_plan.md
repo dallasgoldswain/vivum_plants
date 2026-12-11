@@ -1414,4 +1414,4 @@ session. Claims are made with `SaleClaimItem#claim!` in message time order, so t
 and refusals work as for Quick Claim, and each is audited with `pasted: true`. The message
 reference is `11 Dec 2026 10:02 · Sam` (seconds when the copy has them). The paste form
 turns off Turbo because the review page is a render, not a redirect. Help topic
-`paste-claims` awaits review.
+`paste-claims` reviewed.

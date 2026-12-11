@@ -6,6 +6,8 @@ audience: seller
 capabilities: [sales.paste_claims, sales.quick_claim, sales.sessions]
 prerequisites: [quick-claim]
 keywords: [paste, copy, comments, whatsapp group, mine, claims, import]
+reviewed: 2026-12-11
+reviewed_digest: 8f68ab30dfb7eb5fa9b3536e547785834eddac5383cc057271833295dea5f6e8
 ---
 
 During a busy session it's quicker to copy the claim comments from your WhatsApp
