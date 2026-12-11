@@ -487,3 +487,16 @@ Superseded by D240–D244 (Round 38): B27 was re-scoped to a simpler To ship lis
 | D266 | Seller side | Copy buyer link on the order page, To ship cards and Closeout orders, and Revoke and new link on the order page. Owners and managers only; host/packers never see the link (D198). Making and revoking are audited. |
 | D267 | Identity | The page shows the business logo, name and shown links (D250), and the seller as the party the buyer deals with. |
 | D268 | Gating (B30) | Gated by `buyer.order_link` and `buyer.receipt_link`. `buyer.tracking_link` depends on `shipping.manual` instead of `shipping.tracking`, since tracking in the pilot is the order's courier and reference (D243). All three become implemented, with a help topic. |
+
+## Round 41 — WhatsApp message links (B45) (2026-12-11)
+
+| ID | Question | Decision |
+|----|----------|----------|
+| D269 | Messages | Three pre-filled WhatsApp messages to the buyer: the order (total, reference and buyer link), thanks for payment (with the buyer link, where the receipt is), and shipped (courier, tracking reference and buyer link). Reminders and ready-for-pickup messages are typed by hand for now. |
+| D270 | Placement | The order page shows the message that fits the order's state; To ship cards offer the shipped message. Each button opens `wa.me` to the buyer's number with the text filled in; the seller can still edit it in WhatsApp before sending. |
+| D271 | Wording | Each message is a seller template. Templates start with VIVUM's default text, and Reset to default brings it back. |
+| D272 | Placeholders | A fixed list: `{first_name}`, `{business}`, `{reference}`, `{total}`, `{balance}`, `{link}`, `{courier}` and `{tracking}`. An unknown placeholder is refused on save with a message. An empty value fills in as nothing. |
+| D273 | Consent | These are messages about the buyer's own order, so they need no marketing consent and ignore the contact preference. A button shows whenever the buyer has a phone number. |
+| D274 | Editing | Owners edit the templates in a Messages section on Business profile. Changes are audited, like the links (D254). |
+| D275 | Use and records | Owners and managers only, as with Copy buyer link (D266); host/packers never see them. Each tap is audited as a message opened, since VIVUM can't see whether it was sent. |
+| D276 | Gating (B45) | Gated by a new `whatsapp.message_links` flag (core, implemented) that depends on `buyer.order_link`, with a help topic. `whatsapp.outbound` stays for the Cloud API (B38). |

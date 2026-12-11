@@ -51,7 +51,7 @@ pilot readiness. Batches marked "After pilot" wait for feedback from real seller
 | B31 | Care sheets, care packs, PDF, QR labels (seller-written templates until the library, B18, exists) | CP01, CP02, QR01 | B22 | After pilot (D248) |
 | B32 | Copy to collection from a care pack (after the collector domain) | CP03, BY04 | B31, B10 | After pilot (D248, D249) |
 | B33 | Plant Sitter | PS01, PS02 | B14 | After pilot (D249) |
-| B45 | WhatsApp message links (wa.me, pre-filled) | WA03 (lite), D245 | B30 | Planned |
+| B45 | WhatsApp message links (wa.me, pre-filled) | WA03 (lite), D245, D269–D276 | B30 | Discussed |
 | B46 | Paste-to-claims from WhatsApp group comments | LS02, D246 | B25 | Planned |
 
 ## Phase 3 — Collector domain
@@ -1323,3 +1323,35 @@ seller's `buyer.*` flags. `Seller::BankDetails` holds the bank fields, with the 
 number encrypted; the Business profile shows them when `buyer.order_link` is on. The
 WhatsApp button uses the seller's shown WhatsApp link with a short pre-filled note; the
 full message templates stay in B45. Help topic `buyer-links` needs review.
+
+### B45 WhatsApp message links — discussed 2026-12-11
+
+**Scope**
+- **Three messages (D269):** the order (total, reference and buyer link), thanks for
+  payment (with the buyer link), and shipped (courier, tracking and buyer link).
+- **Buttons (D270):** the order page shows the message that fits the order's state; To
+  ship cards offer the shipped message. Each opens `wa.me` to the buyer's number with the
+  text filled in.
+- **Templates (D271, D272, D274):** owners edit each message in a Messages section on
+  Business profile, starting from default text, with Reset to default. Placeholders are a
+  fixed list (`{first_name}`, `{business}`, `{reference}`, `{total}`, `{balance}`,
+  `{link}`, `{courier}`, `{tracking}`); unknown ones are refused. Changes are audited.
+- **Consent (D273):** order messages need no marketing consent; a button shows whenever
+  the buyer has a phone number.
+- **Roles and records (D275):** owners and managers only; each tap is audited as a
+  message opened.
+- **Gating (D276):** new `whatsapp.message_links` (core, implemented), depending on
+  `buyer.order_link`, with a help topic.
+
+**Deferred:** payment reminders and ready-for-pickup messages; the WhatsApp Cloud API and
+template sends (B38); messages to buyers who have no phone number.
+
+**Acceptance:**
+- An unpaid order's button opens WhatsApp to the buyer with the total, reference and
+  buyer link filled in.
+- A paid order offers the thanks message; a shipped order offers the shipped message with
+  courier and tracking.
+- A template with an unknown placeholder is refused; Reset to default restores the text.
+- A buyer without a phone number gets no button.
+- Host/packers never see the buttons, and managers can't edit the templates.
+- Every tap and every template change is audited.
