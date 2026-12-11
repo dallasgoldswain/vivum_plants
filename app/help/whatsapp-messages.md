@@ -6,6 +6,8 @@ audience: seller
 capabilities: [whatsapp.message_links, buyer.order_link, seller.orders]
 prerequisites: [buyer-links, business-details]
 keywords: [whatsapp, message, wa.me, send, buyer, template, order message, payment, thank you, shipped, tracking, courier]
+reviewed: 2026-12-11
+reviewed_digest: 9ad462503513005a0b91cac933332770d19a201c8a6db82b17f58ba46f892538
 ---
 
 An order has a button that opens WhatsApp to the buyer with a message already written.

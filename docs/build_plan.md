@@ -1365,4 +1365,4 @@ template, dropping empty values and blank lines. The button posts to
 `order.whatsapp_message_opened` and redirects to `wa.me` in a new tab. Shipped orders leave
 To ship, so To ship lists today's shipped orders under **Shipped today** with the shipped
 message, which is how To ship offers it (D270). A buyer needs a valid E.164 phone number for
-a button. Help topic `whatsapp-messages` needs review.
+a button. Help topic `whatsapp-messages` reviewed.
