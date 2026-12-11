@@ -16,6 +16,7 @@ class Seller < ApplicationRecord
 
   include Identity
   include BankDetails
+  include Messages
 
   # Pilot and comp are free and never charged; paid needs a Paystack subscription, which
   # isn't built yet, so it can't be chosen (SB03, D64).

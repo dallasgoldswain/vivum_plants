@@ -1324,7 +1324,7 @@ number encrypted; the Business profile shows them when `buyer.order_link` is on.
 WhatsApp button uses the seller's shown WhatsApp link with a short pre-filled note; the
 full message templates stay in B45. Help topic `buyer-links` needs review.
 
-### B45 WhatsApp message links — discussed 2026-12-11
+### B45 WhatsApp message links — discussed and built 2026-12-11
 
 **Scope**
 - **Three messages (D269):** the order (total, reference and buyer link), thanks for
@@ -1355,3 +1355,14 @@ template sends (B38); messages to buyers who have no phone number.
 - A buyer without a phone number gets no button.
 - Host/packers never see the buttons, and managers can't edit the templates.
 - Every tap and every template change is audited.
+
+**Built notes:** `Seller::Messages` keeps the three defaults and stores only templates that
+differ, so emptying one or Reset to default removes it; unknown placeholders and templates
+over 1,000 characters are refused. `Order::WhatsappMessage.kind_for` picks order (unpaid),
+paid (paid in full) or shipped (shipped orders; collected pickups get none) and fills the
+template, dropping empty values and blank lines. The button posts to
+`Sell::Orders::WhatsappMessagesController`, which makes the buyer link if needed, audits
+`order.whatsapp_message_opened` and redirects to `wa.me` in a new tab. Shipped orders leave
+To ship, so To ship lists today's shipped orders under **Shipped today** with the shipped
+message, which is how To ship offers it (D270). A buyer needs a valid E.164 phone number for
+a button. Help topic `whatsapp-messages` needs review.

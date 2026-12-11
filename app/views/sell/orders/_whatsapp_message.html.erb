@@ -1,0 +1,6 @@
+<%# Message on WhatsApp (B45, D270): the message that fits the order, or the one asked for. %>
+<% kind = local_assigns.fetch(:kind) { Order::WhatsappMessage.kind_for(order) } %>
+
+<% if kind && capability?("whatsapp.message_links") && allowed_to?(:update?, order) && Order::WhatsappMessage.sendable?(order) %>
+  <%= button_to "#{Seller::Messages::KINDS[kind]} message on WhatsApp", sell_order_whatsapp_message_path(order, kind: kind), class: "btn-sm-outline", form: { target: "_blank", data: { turbo: false } } %>
+<% end %>

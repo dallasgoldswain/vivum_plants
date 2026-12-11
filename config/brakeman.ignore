@@ -1,0 +1,11 @@
+{
+  "ignored_warnings": [
+    {
+      "warning_type": "Redirect",
+      "fingerprint": "f59279ed02afb34a15dacb6c70d3e530edc84d2698aca36435d89022df4613f6",
+      "file": "app/controllers/sell/orders/whatsapp_messages_controller.rb",
+      "note": "Order::WhatsappMessage#url always starts with https://wa.me/ and the buyer's E.164 digits; only the text is user content, and it is URL-encoded (B45, D270)."
+    }
+  ],
+  "brakeman_version": "8.0"
+}

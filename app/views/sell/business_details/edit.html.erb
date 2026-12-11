@@ -148,6 +148,33 @@
         </fieldset>
       <% end %>
 
+      <% if capability?("whatsapp.message_links") %>
+        <fieldset class="grid gap-3" id="messages">
+          <legend class="text-sm font-medium">WhatsApp messages</legend>
+
+          <p class="vv-caption">
+            Orders have a button that opens WhatsApp to the buyer with one of
+            these filled in. You can use
+            <%= Seller::Messages::PLACEHOLDERS.map { "{#{it}}" }.to_sentence %>.
+            Leave one empty to use the default.
+          </p>
+
+          <% Seller::Messages::KINDS.each do |kind, label| %>
+            <div class="grid gap-1">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <%= label_tag "seller_message_templates_#{kind}", label %>
+
+                <% if Current.seller.message_templates.key?(kind) %>
+                  <%= form.button "Reset to default", name: "reset_message", value: kind, class: "btn-sm-ghost" %>
+                <% end %>
+              </div>
+
+              <%= text_area_tag "seller[message_templates][#{kind}]", Current.seller.message_template(kind), id: "seller_message_templates_#{kind}", rows: 4, maxlength: Seller::Messages::MAX_LENGTH %>
+            </div>
+          <% end %>
+        </fieldset>
+      <% end %>
+
       <div><%= form.submit "Save", class: "btn" %></div>
     <% end %>
   </section>

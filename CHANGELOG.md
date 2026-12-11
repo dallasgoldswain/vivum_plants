@@ -400,6 +400,16 @@ Unreleased. Reference PRD requirement or decision IDs (e.g. SO02, D35) where the
   profile, with the account number encrypted. `buyer.order_link`, `buyer.receipt_link` and
   `buyer.tracking_link` (now depending on `shipping.manual`) marked implemented; help topic
   `buyer-links`.
+- WhatsApp message links (B45, D269–D276): `Order::WhatsappMessage` fills the seller's
+  order, thanks-for-paying or shipped template and opens `wa.me` to the buyer's number.
+  The order page offers the message that fits the order's state; To ship lists orders
+  shipped today with the shipped message. `Sell::Orders::WhatsappMessagesController`
+  audits each tap as `order.whatsapp_message_opened` and redirects to WhatsApp (Brakeman
+  redirect warning ignored in `config/brakeman.ignore`). `Seller::Messages` stores only
+  changed templates in `sellers.message_templates` (jsonb), refuses unknown placeholders
+  and is edited by owners on Business profile (audited `seller.messages_changed`). New
+  `whatsapp.message_links` flag, depending on `buyer.order_link`; help topic
+  `whatsapp-messages`.
 - Git `pre-push` hook (`.githooks/pre-push`, installed by `bin/setup`) running Brakeman,
   bundler-audit with `--update`, and importmap audit before each push.
 - Docs: PRD v1.3 and the decision log (D01–D44).

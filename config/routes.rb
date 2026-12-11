@@ -174,6 +174,7 @@ Rails.application.routes.draw do
         resource :fulfilment, only: :create
         resource :packing, only: %i[ create destroy ]
         resource :buyer_link, only: :destroy
+        resource :whatsapp_message, only: :create
         resource :slip, only: :show
         resources :payments, only: :create do
           post :void, on: :member

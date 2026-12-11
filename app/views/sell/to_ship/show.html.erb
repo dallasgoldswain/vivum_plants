@@ -88,3 +88,30 @@
     </section>
   </div>
 <% end %>
+
+<% if @shipped_today.present? %>
+  <div class="card" id="shipped_today">
+    <header>
+      <h2>Shipped today</h2>
+      <p>Let each buyer know their order is on its way.</p>
+    </header>
+
+    <section>
+      <ul class="grid gap-2 text-sm">
+        <% @shipped_today.each do |order| %>
+          <li
+            class="flex flex-wrap items-center justify-between gap-2"
+            id="<%= dom_id(order, :shipped) %>"
+          >
+            <span>
+              <%= link_to order.reference, sell_order_path(order), class: "underline-offset-4 hover:underline" %>
+              <%= [ "", order.buyer_name, order.courier, order.tracking_reference ].compact.join(" · ") %>
+            </span>
+
+            <%= render "sell/orders/whatsapp_message", order: order, kind: "shipped" %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  </div>
+<% end %>

@@ -102,6 +102,7 @@ sales.waitlist: { domain: sales, state: core, implemented: true, depends_on: [sa
 
 # --- WhatsApp ---
 whatsapp.share: { domain: whatsapp, state: core, implemented: true, depends_on: [seller.sale_cards], description: "Share and download sale cards (SE08)" }
+whatsapp.message_links: { domain: whatsapp, state: core, implemented: true, depends_on: [buyer.order_link], description: "Pre-filled WhatsApp messages to buyers (WA03 lite, D269)" }
 whatsapp.connection: { domain: whatsapp, state: pilot, depends_on: [seller.workspace], description: "Business number connection (WA01)", off: "Manual sharing and orders keep working" }
 whatsapp.dm_claims: { domain: whatsapp, state: pilot, depends_on: [whatsapp.connection, sales.quick_claim], description: "Claims from direct messages (WA02)" }
 whatsapp.auto_reserve: { domain: whatsapp, state: pilot, depends_on: [whatsapp.dm_claims, ai.dm_extraction, seller.reservations], description: "Auto-reserve on unambiguous DM claims (WA02)", off: "Queued claims stop reserving; claims go to review" }

@@ -130,6 +130,9 @@ The first version of VIVUM Plants, for our pilot collectors and sellers.
 - Send each buyer one link to their order. It shows what they bought and your bank details
   with the order number to pay against, then their tracking number and receipt once it's
   on its way. Copy it from the order, To ship or Closeout.
+- Message a buyer on WhatsApp in one tap. An order opens WhatsApp with the total and their
+  link, a thank-you once they've paid, or the tracking once it's shipped, ready for you to
+  check and send. Change the wording in Business profile.
 - Move a plant from your own collection into your business's stock, and back again while
   nothing is held. Its history stays with the plant.
 - Find short guides under Help, search them, or use the Help link beside a page's heading.

@@ -16,8 +16,14 @@ class Sell::ToShipController < Sell::BaseController
   end
 
   private
+    # Orders shipped today, so the seller can send each buyer the shipped message (D270).
+    def shipped_today
+      authorized_scope(Order.all).fulfilled.where(delivery_method: "shipping", fulfilled_at: Time.current.all_day).includes(:buyer).order(:fulfilled_at)
+    end
+
     def set_orders
       @orders = authorized_scope(Order.all).to_ship.includes(lines: :stock_item)
       @orders = @orders.where.not(delivery_method: "pickup") unless capability?("shipping.pickup")
+      @shipped_today = shipped_today if capability?("whatsapp.message_links")
     end
 end
