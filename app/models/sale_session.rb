@@ -82,7 +82,10 @@ class SaleSession < ApplicationRecord
     raise Refused, "Choose a location." unless location&.seller_id == seller_id
     raise Refused, "Enter the claim price in rands." if price_cents.nil? || price_cents.negative?
 
-    claim_items.create!(stock_item: stock_item, stock_location: location, price_cents: price_cents)
+    transaction do
+      lock!
+      claim_items.create!(number: claim_items.maximum(:number).to_i + 1, stock_item: stock_item, stock_location: location, price_cents: price_cents)
+    end
   end
 
   # Who a result or claim is for (D172, D212): "buyer:12", "alias:7", or a name typed by the

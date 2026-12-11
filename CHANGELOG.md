@@ -410,6 +410,16 @@ Unreleased. Reference PRD requirement or decision IDs (e.g. SO02, D35) where the
   and is edited by owners on Business profile (audited `seller.messages_changed`). New
   `whatsapp.message_links` flag, depending on `buyer.order_link`; help topic
   `whatsapp-messages`.
+- Paste-to-claims (B46, D277–D284): `SaleSession::PastedClaims` reads messages copied from
+  a WhatsApp group (iPhone, Android and older Android copy formats), finds a claim item by
+  stock code or its session number (new `sale_claim_items.number`, shown as `#3`) with an
+  optional `x2` quantity, and matches the sender by phone to a buyer or by name to an alias
+  in the session's group, otherwise a new alias on Confirm. `Sell::SaleSessions::ClaimPastesController`
+  renders a review table (nothing written) and Confirm claims the ticked rows in message
+  time order through `SaleClaimItem#claim!`, audited with `pasted: true`. The message time
+  and sender become the claim's `message_reference`, so a repeated message is skipped. The
+  pasted text isn't stored, and the `pasted` parameter is filtered from logs. New
+  `sales.paste_claims` flag, depending on `sales.quick_claim`; help topic `paste-claims`.
 - Git `pre-push` hook (`.githooks/pre-push`, installed by `bin/setup`) running Brakeman,
   bundler-audit with `--update`, and importmap audit before each push.
 - Docs: PRD v1.3 and the decision log (D01–D44).

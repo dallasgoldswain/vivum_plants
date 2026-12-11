@@ -211,6 +211,9 @@ Rails.application.routes.draw do
             post :remove
           end
         end
+        resource :claim_paste, path: "paste", only: %i[ new create ] do
+          post :confirm
+        end
       end
     end
     resources :buyer_aliases, path: "aliases", only: %i[ create update destroy ]

@@ -1,0 +1,38 @@
+<% content_for :title, "Paste comments · #{@sale_session.name} · VIVUM Plants" %>
+
+<div class="grid gap-1">
+  <div class="flex items-start justify-between gap-3">
+    <%= link_to "← Host View", sell_sale_session_host_path(@sale_session), class: "vv-kicker underline-offset-4 hover:underline" %>
+    <%= help_link "paste-claims" %>
+  </div>
+
+  <h1 class="vv-h2">Paste comments</h1>
+
+  <p class="vv-caption">
+    <%= [ @sale_session.name, @sale_session.channel ].compact.join(" · ") %>
+  </p>
+</div>
+
+<div class="card">
+  <header>
+    <h2>Copy the claims from the group</h2>
+
+    <p>
+      In WhatsApp, select the messages, copy them, and paste them here. You'll
+      check every claim before anything is held.
+    </p>
+  </header>
+
+  <section>
+    <%= form_with url: sell_sale_session_claim_paste_path(@sale_session), class: "form grid gap-4", data: { turbo: false } do |form| %>
+      <div class="grid gap-2">
+        <%= form.label :pasted, "Messages" %>
+        <%= form.text_area :pasted, rows: 10, required: true, maxlength: SaleSession::PastedClaims::MAX_LENGTH, placeholder: "[10:02, 11/12/2026] Sam: S-0012 mine" %>
+      </div>
+
+      <div>
+        <%= form.submit "Review claims", class: "btn w-full sm:w-auto" %>
+      </div>
+    <% end %>
+  </section>
+</div>

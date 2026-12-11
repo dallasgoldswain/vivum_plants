@@ -97,13 +97,19 @@
 
 <% if capability?("sales.quick_claim") && @claim_items.any? %>
   <div class="grid gap-3" id="quick_claim">
-    <h2 class="vv-h3">Quick Claim</h2>
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <h2 class="vv-h3">Quick Claim</h2>
+
+      <% if capability?("sales.paste_claims") && @sale_session.live? %>
+        <%= link_to "Paste comments", new_sell_sale_session_claim_paste_path(@sale_session), class: "btn-sm-outline" %>
+      <% end %>
+    </div>
 
     <% @claim_items.each do |claim_item| %>
       <div class="card" id="<%= dom_id(claim_item) %>">
         <header>
           <h3>
-            <%= claim_item.stock_item.name %> ·
+            <%= claim_item.label %> · <%= claim_item.stock_item.name %> ·
             <%= rands(claim_item.price_cents) %>
           </h3>
 

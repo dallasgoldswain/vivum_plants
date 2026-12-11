@@ -1,0 +1,79 @@
+<% content_for :title, "Review claims · #{@sale_session.name} · VIVUM Plants" %>
+
+<div class="grid gap-1">
+  <div class="flex items-start justify-between gap-3">
+    <%= link_to "← Paste again", new_sell_sale_session_claim_paste_path(@sale_session), class: "vv-kicker underline-offset-4 hover:underline" %>
+    <%= help_link "paste-claims", anchor: "reviewing" %>
+  </div>
+
+  <h1 class="vv-h2">Review claims</h1>
+
+  <p class="vv-caption">
+    Ticked claims are made in message time order when you confirm. Nothing is
+    held until then.
+  </p>
+</div>
+
+<%= form_with url: confirm_sell_sale_session_claim_paste_path(@sale_session), class: "form grid gap-4", id: "pasted_claims" do |form| %>
+  <div class="card">
+    <section class="overflow-x-auto">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">Claim</th>
+            <th scope="col">Message</th>
+            <th scope="col">Claimed by</th>
+            <th scope="col">Item</th>
+            <th scope="col">Qty</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <% @rows.each_with_index do |row, index| %>
+            <tr id="pasted_row_<%= index %>">
+              <td>
+                <% if row.claimed %>
+                  <span class="badge-secondary">Already claimed</span>
+                <% else %>
+                  <%= hidden_field_tag "rows[#{index}][tick]", "0", id: nil %>
+                  <%= check_box_tag "rows[#{index}][tick]", "1", row.ticked?, id: "row_#{index}_tick", aria: { label: "Claim for #{row.sender}" } %>
+                <% end %>
+
+                <%= hidden_field_tag "rows[#{index}][sent_at]", row.sent_at.iso8601, id: nil %>
+                <%= hidden_field_tag "rows[#{index}][sender]", row.sender, id: nil %>
+                <%= hidden_field_tag "rows[#{index}][holder_choice]", row.holder_choice, id: nil %>
+              </td>
+
+              <td class="max-w-xs">
+                <span class="vv-caption"><%= l(row.sent_at, format: "%-d %b %H:%M") %></span>
+
+                <span class="block whitespace-pre-line break-words"><%= row.text %></span>
+              </td>
+
+              <td><%= row.holder_label %></td>
+
+              <td>
+                <% if row.claimed %>
+                  <%= row.claim_item.label %> ·
+                  <%= row.claim_item.stock_item.name %>
+                <% else %>
+                  <%= label_tag "row_#{index}_claim_item", "Item for #{row.sender}", class: "sr-only" %>
+                  <%= select_tag "rows[#{index}][claim_item_id]", options_for_select(@claim_items.map { [ "#{it.label} · #{it.stock_item.name}", it.id ] }, row.claim_item&.id), include_blank: "Choose…", id: "row_#{index}_claim_item", class: "select" %>
+                <% end %>
+              </td>
+
+              <td>
+                <% unless row.claimed %>
+                  <%= label_tag "row_#{index}_quantity", "Quantity for #{row.sender}", class: "sr-only" %>
+                  <%= number_field_tag "rows[#{index}][quantity]", row.quantity, min: 1, max: SaleSession::PastedClaims::MAX_QUANTITY, step: 1, id: "row_#{index}_quantity", class: "w-16" %>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <div><%= form.submit "Confirm claims", class: "btn w-full sm:w-auto" %></div>
+<% end %>

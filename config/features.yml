@@ -99,6 +99,7 @@ sales.auctions: { domain: sales, state: core, implemented: true, depends_on: [sa
 sales.backup_bidder: { domain: sales, state: core, implemented: true, depends_on: [sales.auctions], description: "Transfer a failed win to the backup bidder (LS03)" }
 sales.quick_claim: { domain: sales, state: core, implemented: true, depends_on: [sales.sessions], description: "Quick Claim for group claims (LS04)" }
 sales.waitlist: { domain: sales, state: core, implemented: true, depends_on: [sales.quick_claim], description: "Waitlist when stock runs out (LS04)" }
+sales.paste_claims: { domain: sales, state: core, implemented: true, depends_on: [sales.quick_claim], description: "Paste group comments as claims (LS02, D277)" }
 
 # --- WhatsApp ---
 whatsapp.share: { domain: whatsapp, state: core, implemented: true, depends_on: [seller.sale_cards], description: "Share and download sale cards (SE08)" }

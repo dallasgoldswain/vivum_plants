@@ -52,7 +52,7 @@ pilot readiness. Batches marked "After pilot" wait for feedback from real seller
 | B32 | Copy to collection from a care pack (after the collector domain) | CP03, BY04 | B31, B10 | After pilot (D248, D249) |
 | B33 | Plant Sitter | PS01, PS02 | B14 | After pilot (D249) |
 | B45 | WhatsApp message links (wa.me, pre-filled) | WA03 (lite), D245, D269–D276 | B30 | Discussed |
-| B46 | Paste-to-claims from WhatsApp group comments | LS02, D246, D277–D284 | B25 | Discussed |
+| B46 | Paste-to-claims from WhatsApp group comments | LS02, D246, D277–D284 | B25 | Done |
 
 ## Phase 3 — Collector domain
 
@@ -1367,7 +1367,7 @@ To ship, so To ship lists today's shipped orders under **Shipped today** with th
 message, which is how To ship offers it (D270). A buyer needs a valid E.164 phone number for
 a button. Help topic `whatsapp-messages` reviewed.
 
-### B46 Paste-to-claims — discussed 2026-12-11
+### B46 Paste-to-claims — discussed and built 2026-12-11
 
 **Scope**
 - **Paste (D277):** on a live session, the seller pastes messages copied from the WhatsApp
@@ -1400,3 +1400,18 @@ the WhatsApp Cloud API (B38, B39).
 - Pasting the same messages again claims nothing new.
 - Nothing is claimed before Confirm, and the pasted text isn't kept.
 - A host/packer can paste only for sessions they host.
+
+**Built notes:** `SaleSession::PastedClaims` reads `[date, time] Sender: text` (iPhone),
+`[time, date] Sender: text` (Android) and `date, time - Sender: text` (older Android)
+lines, with lines that don't start a message joined to the one before. Dates are day first
+unless they start with the year. Claim items now have a `number` within their session, shown
+as `#1` on Host View and the session page, so "#2 mine" works alongside stock codes; a
+quantity is `2 x` before or `x2` after. Chat with no item and no "mine"/"claim" is left out.
+A row is ticked when it names an item, isn't already claimed and has no question mark. The
+review page is rendered from the paste and Confirm posts back only the rows (time, sender,
+item, quantity, matched buyer or alias), which are checked again against the seller and
+session. Claims are made with `SaleClaimItem#claim!` in message time order, so the waitlist
+and refusals work as for Quick Claim, and each is audited with `pasted: true`. The message
+reference is `11 Dec 2026 10:02 · Sam` (seconds when the copy has them). The paste form
+turns off Turbo because the review page is a render, not a redirect. Help topic
+`paste-claims` awaits review.

@@ -154,7 +154,7 @@
         <div class="grid gap-2" id="<%= dom_id(claim_item) %>">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="font-medium">
-              <%= claim_item.stock_item.name %> ·
+              <%= claim_item.label %> · <%= claim_item.stock_item.name %> ·
               <%= rands(claim_item.price_cents) %>
               <span class="vv-caption"><%= claim_item.available %> available at <%= claim_item.stock_location.name %></span>
             </span>

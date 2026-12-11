@@ -700,7 +700,7 @@ Business records, not a database design. Stable IDs, ownership, created/modified
 | AI | ai.care_suggestions, ai.dm_extraction, ai.request_extraction, ai.account_stop | Pilot (stop always available) |
 | Seller business | seller.workspace, seller.members, seller.invites, seller.profile, seller.logo, seller.social_links, seller.paid_branding | Core; paid branding Pilot |
 | Seller foundation | seller.stock, seller.listings, seller.sale_cards, seller.csv_import, seller.orders, seller.reservations, seller.receipts, seller.vat_invoices, seller.buyers, seller.closeout, seller.packing | Core |
-| Live sales | sales.sessions, sales.auctions, sales.backup_bidder, sales.quick_claim, sales.waitlist | Core |
+| Live sales | sales.sessions, sales.auctions, sales.backup_bidder, sales.quick_claim, sales.waitlist, sales.paste_claims | Core |
 | WhatsApp | whatsapp.share, whatsapp.message_links, whatsapp.connection, whatsapp.dm_claims, whatsapp.auto_reserve, whatsapp.request_capture, whatsapp.outbound | Share and message links Core; connected Pilot |
 | Plant requests | requests.form, requests.manual, requests.matching, requests.offers, requests.wanted_list | Core |
 | Payments and shipping | payments.manual, payments.bob_pay, payments.yoco, shipping.pickup, shipping.manual, shipping.bob_go, shipping.tracking | Manual and pickup Core; providers Pilot |

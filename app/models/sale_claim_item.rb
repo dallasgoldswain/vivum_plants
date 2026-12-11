@@ -13,6 +13,7 @@ class SaleClaimItem < ApplicationRecord
 
   delegate :seller, to: :sale_session
 
+  def label = "##{number}"
   def removed? = removed_at.present?
   def available = Stock::Ledger.new(stock_item, member: nil).position(stock_location).available
   def waitlist = claims.waitlisted.reorder(:position)
@@ -21,7 +22,7 @@ class SaleClaimItem < ApplicationRecord
   # Stock has come back for the first person waiting (D215): the host offers it on a tap.
   def offer_ready? = next_waiting.present? && available >= next_waiting.quantity
 
-  def claim!(member:, holder:, quantity:, message_reference: nil, waitlist: true)
+  def claim!(member:, holder:, quantity:, message_reference: nil, waitlist: true, pasted: false)
     raise SaleSession::Refused, "Choose or type who's claiming." unless holder
     raise SaleSession::Refused, "Enter a quantity of 1 or more." unless quantity.to_i.positive?
     raise SaleSession::Refused, "A specimen is one plant; claim 1." if stock_item.specimen? && quantity.to_i != 1
@@ -41,7 +42,7 @@ class SaleClaimItem < ApplicationRecord
       else
         raise SaleSession::Refused, "Only #{available} available, so #{claim.holder_name}'s claim can't be held."
       end
-      Audit.record("sale_claim.#{claim.state}", actor: member, target: claim, details: { quantity: claim.quantity, position: claim.position })
+      Audit.record("sale_claim.#{claim.state}", actor: member, target: claim, details: { quantity: claim.quantity, position: claim.position }.merge(pasted ? { pasted: true } : {}))
       claim
     end
   end

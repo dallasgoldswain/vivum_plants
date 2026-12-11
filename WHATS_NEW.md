@@ -133,6 +133,10 @@ The first version of VIVUM Plants, for our pilot collectors and sellers.
 - Message a buyer on WhatsApp in one tap. An order opens WhatsApp with the total and their
   link, a thank-you once they've paid, or the tracking once it's shipped, ready for you to
   check and send. Change the wording in Business profile.
+- Paste the "mine" comments from your WhatsApp group into a live session instead of
+  recording each claim. Check them in one list, confirm, and the first to comment gets the
+  plant, with everyone after them on the waitlist. Pasting the same messages again doesn't
+  claim twice.
 - Move a plant from your own collection into your business's stock, and back again while
   nothing is held. Its history stays with the plant.
 - Find short guides under Help, search them, or use the Help link beside a page's heading.
