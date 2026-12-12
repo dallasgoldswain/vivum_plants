@@ -72,7 +72,7 @@ pilot readiness. Batches marked "After pilot" wait for feedback from real seller
 
 | ID | Feature | PRD | Depends on | Status |
 |---|---|---|---|---|
-| B34 | Notifications: in-app, email digest, web push | NT01, NT02, NT04 | B14 | Planned |
+| B34 | Notifications: in-app, email digest, web push | NT01, NT02, NT04, D293–D300 | B14, B28 | Discussed |
 | B35 | PWA install and offline care logging | OF02, D249 | B13 | Planned (PWA install in pilot; offline care logging after pilot) |
 | B36 | Hotwire Native iOS and Android apps, native push | OF01, D12, D27 | B34 | After pilot (D248) |
 
@@ -1470,3 +1470,36 @@ one, has a hidden `website` field for bots, and allows 5 posts per 10 minutes. S
 tokens are made the first time the Requests page shows the link. Buyer merge moves requests,
 export lists them, and deletion removes them. Help topics `plant-requests` and `wanted-list`
 reviewed.
+
+### B34 Notifications — discussed 2026-12-12
+
+**Scope**
+- **Channels (D293):** in-app, daily email digest, web push (live once B35 makes the app
+  installable).
+- **Events (D294):** collectors get a daily care summary of due and overdue tasks; owners and
+  managers get a new form request, an accepted offer, an order paid in full, and holds ending
+  within 24 hours.
+- **Settings (D295):** Settings → Notifications: type × channel grid, digest time (07:00),
+  quiet hours (21:00–07:00), in the user's timezone; push waits out quiet hours.
+- **Digest (D296):** overdue and due-today tasks by plant and task, unread seller
+  notifications, links; no notes; skipped when empty; one-click unsubscribe.
+- **Push (D297):** VAPID web push with the web-push gem; subscriptions per browser.
+- **Delivery (D298):** unique delivery per occurrence and channel; gone subscriptions removed.
+- **In-app (D299):** sidebar bell with unread count; Notifications page (latest 50, Mark all
+  read); links to the record; kept 90 days.
+- **Gating (D300):** new `notifications.in_app`, existing `notifications.email_digest` and
+  `notifications.web_push`; audited on creation; help topic `notifications`.
+
+**Deferred:** native push (B36); WhatsApp reminders (NT03, B38); per-plant notifications
+(never, D123).
+
+**Acceptance:**
+- A collector with due tasks gets one digest at their digest time, and none on a day with
+  nothing due.
+- Running the digest job twice sends one email; retries never duplicate a push.
+- An owner gets an in-app notification (and push, if subscribed) when a buyer accepts an
+  offer, linking to the order.
+- Turning a type off for a channel stops it on that channel only.
+- Push during quiet hours is held until they end.
+- The digest has no private notes and its unsubscribe link works without signing in.
+- Host/packers get no seller notifications.

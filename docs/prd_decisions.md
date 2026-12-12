@@ -526,3 +526,16 @@ Superseded by D240–D244 (Round 38): B27 was re-scoped to a simpler To ship lis
 | D290 | Closing | Requests are open, offered, fulfilled (an offer accepted) or closed by the seller with a reason. Open requests close after 90 days unless the seller extends them. Offers expire after 48 hours by default; the seller can change it. Requests never reserve stock. |
 | D291 | Wanted List | Open and offered requests grouped by plant (cultivar or name) and form, with a count, budget range and provinces. The seller drills into a group, ticks several requests and offers one stock item to each; every buyer gets their own offer and link. Closed and fulfilled requests are left out. |
 | D292 | Roles and gating (B28) | Owners and managers handle requests, offers and the Wanted List; host/packers see none of it. Gated by the existing `requests.manual`, `requests.form`, `requests.matching`, `requests.offers` and `requests.wanted_list` flags and a new `stock.form` flag. Every action is audited. Help topics cover requests and offers, and the Wanted List. |
+
+## Round 44 — Notifications (B34) (2026-12-12)
+
+| ID | Question | Decision |
+|----|----------|----------|
+| D293 | Channels | The pilot gets in-app notifications, a daily email digest and web push. Web push is built now and switches on with the installable PWA (B35). Native push waits for the native apps (B36). |
+| D294 | What notifies | Collectors: care tasks due or overdue, as one daily summary, never one per plant (D123). Sellers (owners and managers): a new request from the form, an accepted offer, an order paid in full, and stock holds ending within 24 hours. |
+| D295 | Settings | Settings → Notifications has an on/off grid of notification types by channel, a digest time (default 07:00) and quiet hours (default 21:00–07:00), in the user's timezone (D117). Push held during quiet hours goes out when they end. |
+| D296 | Email digest | Overdue and due-today care tasks by plant and task name, and unread seller notifications, with links into the app. No private notes (NT04). Not sent when there's nothing to say. One-click unsubscribe. |
+| D297 | Push provider | Web push is sent with VAPID keys from VIVUM itself (the web-push gem), with no third-party push service. This settles O8 for the web; native push chooses its provider in B36. |
+| D298 | Delivery rules | A delivery record with a unique key per occurrence and channel (such as `digest:2026-12-12` or `offer_accepted:42`), so retries and repeated jobs never send twice (NT02). Push subscriptions the browser reports as gone are removed. |
+| D299 | In-app | A bell in the sidebar with the unread count and a Notifications page with the latest 50 and Mark all read. Each notification links to its record. Notifications are kept for 90 days. Today stays the authority for care (D111). |
+| D300 | Gating (B34) | The existing `notifications.email_digest` and `notifications.web_push` flags, plus a new `notifications.in_app` flag (core) that both depend on. Each notification is audited when it's created, not per delivery. Help topic `notifications`. |
