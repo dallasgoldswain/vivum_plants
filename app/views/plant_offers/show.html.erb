@@ -1,0 +1,51 @@
+<% content_for :title, "Your offer from #{@seller.name}" %>
+
+<div>
+  <p class="vv-kicker mb-2"><%= @seller.name %></p>
+  <h1 class="vv-h2">An offer for <%= @offer.buyer.name.split.first %></h1>
+</div>
+
+<% if flash[:alert] %>
+  <div class="alert-destructive" role="alert">
+    <section><%= flash[:alert] %></section>
+  </div>
+<% end %>
+
+<div class="card" id="offer">
+  <header>
+    <h2><%= @offer.stock_item.label %></h2>
+
+    <p>
+      <%= [ @offer.stock_item.form_label, @offer.stock_item.size ].compact.join(" · ").presence || "You asked for #{@offer.plant_request.plant_name}." %>
+    </p>
+  </header>
+
+  <section class="grid gap-4">
+    <p class="text-lg">
+      <%= @offer.quantity %> × <%= rands(@offer.price_cents) %>
+      <% if @offer.quantity > 1 %>
+        = <%= rands(@offer.total_cents) %>
+      <% end %>
+    </p>
+
+    <% if @offer.accepted? %>
+      <p id="offer_status">
+        You accepted this offer. <%= @seller.name %> is holding it for you and
+        will be in touch about payment.
+      </p>
+    <% elsif @offer.live? %>
+      <p class="vv-caption" id="offer_status">
+        Accept by <%= l(@offer.expires_at, format: :short) %>. Accepting holds
+        it for you for <%= pluralize(@offer.hold_hours, "hour") %> while you
+        pay.
+      </p>
+
+      <%= button_to "Accept offer", accept_plant_offer_path(params[:token]), class: "btn w-full sm:w-auto" %>
+    <% else %>
+      <p id="offer_status">
+        This offer has ended. Message <%= @seller.name %> if you'd still like
+        it.
+      </p>
+    <% end %>
+  </section>
+</div>

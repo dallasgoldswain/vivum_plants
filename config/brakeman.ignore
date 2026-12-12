@@ -5,6 +5,12 @@
       "fingerprint": "f59279ed02afb34a15dacb6c70d3e530edc84d2698aca36435d89022df4613f6",
       "file": "app/controllers/sell/orders/whatsapp_messages_controller.rb",
       "note": "Order::WhatsappMessage#url always starts with https://wa.me/ and the buyer's E.164 digits; only the text is user content, and it is URL-encoded (B45, D270)."
+    },
+    {
+      "warning_type": "Cross-Site Scripting",
+      "fingerprint": "dbad053a1ff39ffacafd562df02699f44817341da3982f5c7e6b29e4a9465057",
+      "file": "app/views/sell/plant_requests/_offer.html.erb",
+      "note": "PlantOffer#whatsapp_url always starts with https://wa.me/ and the buyer's E.164 digits; the message text is URL-encoded (B28, D288)."
     }
   ],
   "brakeman_version": "8.0"

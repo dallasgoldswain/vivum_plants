@@ -87,6 +87,7 @@ seller.sale_cards: { domain: seller, state: core, implemented: true, depends_on:
 seller.csv_import: { domain: seller, state: core, implemented: true, depends_on: [seller.stock], description: "CSV stock import with preview (IM01, IM02)" }
 seller.orders: { domain: seller, state: core, implemented: true, depends_on: [seller.reservations, seller.buyers], description: "Orders (SE05)" }
 seller.reservations: { domain: seller, state: core, implemented: true, depends_on: [seller.stock], description: "Holds and reservations (SE06)", off: "No new holds; existing holds can still be released and expire" }
+stock.form: { domain: seller, state: core, implemented: true, depends_on: [seller.stock], description: "Plant form on stock and requests: cutting, rooted, plant, tissue culture (D286)" }
 seller.receipts: { domain: seller, state: core, implemented: true, depends_on: [seller.orders], description: "Receipts (RC01)" }
 seller.vat_invoices: { domain: seller, state: core, implemented: true, depends_on: [seller.receipts], description: "Tax invoices and credit notes for VAT sellers (RC01)" }
 seller.buyers: { domain: seller, state: core, implemented: true, depends_on: [seller.workspace], description: "Seller-scoped buyers and aliases (BY01, BY02)" }
@@ -111,11 +112,11 @@ whatsapp.request_capture: { domain: whatsapp, state: pilot, depends_on: [whatsap
 whatsapp.outbound: { domain: whatsapp, state: pilot, depends_on: [whatsapp.connection, privacy.consents], description: "Outbound template messages (WA04)" }
 
 # --- Plant requests ---
-requests.form: { domain: requests, state: core, depends_on: [requests.manual], description: "Seller request web form for buyers (RQ01)" }
-requests.manual: { domain: requests, state: core, depends_on: [seller.workspace, seller.buyers], description: "Manual request entry (RQ01)" }
-requests.matching: { domain: requests, state: core, depends_on: [requests.manual, seller.stock], description: "Match requests to stock (RQ02)" }
-requests.offers: { domain: requests, state: core, depends_on: [requests.matching, seller.reservations], description: "Offers with expiry (RQ02)" }
-requests.wanted_list: { domain: requests, state: core, depends_on: [requests.manual], description: "Demand by plant and form (WL01)" }
+requests.form: { domain: requests, state: core, implemented: true, depends_on: [requests.manual], description: "Seller request web form for buyers (RQ01)" }
+requests.manual: { domain: requests, state: core, implemented: true, depends_on: [seller.workspace, seller.buyers], description: "Manual request entry (RQ01)" }
+requests.matching: { domain: requests, state: core, implemented: true, depends_on: [requests.manual, seller.stock], description: "Match requests to stock (RQ02)" }
+requests.offers: { domain: requests, state: core, implemented: true, depends_on: [requests.matching, seller.reservations, seller.orders], description: "Offers with expiry (RQ02)" }
+requests.wanted_list: { domain: requests, state: core, implemented: true, depends_on: [requests.manual], description: "Demand by plant and form (WL01)" }
 
 # --- Payments and shipping ---
 payments.manual: { domain: payments, state: core, implemented: true, depends_on: [seller.orders], description: "Manual payment records" }

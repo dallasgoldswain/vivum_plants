@@ -1,0 +1,151 @@
+<% content_for :title, "#{@plant_request.plant_name} · Requests · VIVUM Plants" %>
+
+<div class="grid gap-1">
+  <div class="flex items-start justify-between gap-3">
+    <%= link_to "← Requests", sell_plant_requests_path, class: "vv-kicker underline-offset-4 hover:underline" %>
+    <%= help_link "plant-requests" %>
+  </div>
+
+  <h1 class="vv-h2 flex flex-wrap items-center gap-2">
+    <%= @plant_request.label %>
+    <span class="badge-secondary" id="status"><%= @plant_request.status_label %></span>
+  </h1>
+
+  <p class="vv-caption">
+    For
+    <%= link_to @plant_request.buyer.name, sell_buyer_path(@plant_request.buyer), class: "underline underline-offset-4" %>
+    · <%= PlantRequest::SOURCES[@plant_request.source] %> on
+    <%= l(@plant_request.created_at.to_date, format: :long) %>
+  </p>
+</div>
+
+<div class="card" id="details">
+  <section>
+    <dl class="grid gap-2 text-sm sm:grid-cols-2">
+      <div>
+        <dt class="vv-caption">How many</dt>
+        <dd><%= @plant_request.quantity %></dd>
+      </div>
+
+      <div>
+        <dt class="vv-caption">Budget per plant</dt>
+
+        <dd>
+          <%= @plant_request.budget_cents ? rands(@plant_request.budget_cents) : "Not given" %>
+        </dd>
+      </div>
+
+      <div>
+        <dt class="vv-caption">Where</dt>
+
+        <dd>
+          <%= [ @plant_request.town, @plant_request.province ].compact.join(", ").presence || "Not given" %>
+        </dd>
+      </div>
+
+      <div>
+        <dt class="vv-caption">Contact by</dt>
+
+        <dd>
+          <%= Buyer::CONTACT_PREFERENCES[@plant_request.contact_preference] %>
+        </dd>
+      </div>
+
+      <% if @plant_request.notes %>
+        <div class="sm:col-span-2">
+          <dt class="vv-caption">Notes</dt>
+
+          <dd class="whitespace-pre-line"><%= @plant_request.notes %></dd>
+        </div>
+      <% end %>
+
+      <div class="sm:col-span-2">
+        <dt class="vv-caption">Status</dt>
+
+        <dd>
+          <% if @plant_request.open? %>
+            Open until <%= l(@plant_request.closes_at.to_date, format: :long) %>
+          <% elsif @plant_request.closed? %>
+            Closed: <%= @plant_request.close_reason_label %>
+          <% else %>
+            Fulfilled
+          <% end %>
+        </dd>
+      </div>
+    </dl>
+  </section>
+</div>
+
+<% if @plant_request.offers.any? %>
+  <div class="card" id="offers">
+    <header>
+      <h2>Offers</h2>
+    </header>
+
+    <section>
+      <ul class="grid gap-3 text-sm">
+        <%= render partial: "sell/plant_requests/offer", collection: @plant_request.offers.includes(:stock_item, :order), as: :offer %>
+      </ul>
+    </section>
+  </div>
+<% end %>
+
+<% if @plant_request.open? && capability?("requests.offers") %>
+  <div class="card" id="new_offer">
+    <header>
+      <h2>
+        <%= @plant_request.offered? ? "Offer something else" : "Make an offer" %>
+      </h2>
+
+      <p>
+        <% if @suggestions.any? %>
+          Stock that matches is listed first. A new offer replaces the open one.
+        <% else %>
+          Nothing in stock matches <%= @plant_request.plant_name %> yet.
+        <% end %>
+      </p>
+    </header>
+
+    <section>
+      <%= form_with url: sell_plant_request_offers_path(@plant_request), class: "form grid gap-4" do |form| %>
+        <%= render "sell/plant_requests/offer_form", prefix: "offer", suggestions: @suggestions, quantity: @plant_request.quantity %>
+
+        <div><%= form.submit "Make offer", class: "btn" %></div>
+      <% end %>
+    </section>
+  </div>
+<% elsif @plant_request.open? && @suggestions.any? %>
+  <div class="card" id="suggestions">
+    <header>
+      <h2>In stock that matches</h2>
+    </header>
+
+    <section>
+      <ul class="grid gap-1 text-sm">
+        <% @suggestions.each do |item, available| %>
+          <li>
+            <%= link_to "#{item.code} · #{item.label}", sell_stock_item_path(item), class: "underline underline-offset-4" %>
+            · <%= available %> available
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  </div>
+<% end %>
+
+<% if @plant_request.open? %>
+  <div class="card" id="close_request">
+    <section class="grid gap-4">
+      <%= button_to "Keep open for 90 more days", keep_open_sell_plant_request_path(@plant_request), class: "btn-outline w-full sm:w-auto" %>
+
+      <%= form_with url: close_sell_plant_request_path(@plant_request), class: "form flex flex-wrap items-end gap-2" do |form| %>
+        <div class="grid gap-2">
+          <%= form.label :reason, "Close because" %>
+          <%= form.select :reason, PlantRequest::CLOSE_REASONS.invert, {}, class: "select" %>
+        </div>
+
+        <%= form.submit "Close request", class: "btn-ghost" %>
+      <% end %>
+    </section>
+  </div>
+<% end %>

@@ -3,6 +3,9 @@
 # specimen can come from, and go back to, a member's collection (SE04, D162).
 class StockItem < ApplicationRecord
   KINDS = %w[ specimen batch ].freeze
+  # The plant's form (D286), shared with plant requests so rooted and unrooted plants match
+  # and group apart.
+  FORMS = { "cutting" => "Cutting (unrooted)", "rooted_cutting" => "Rooted cutting", "plant" => "Plant", "tissue_culture" => "Tissue culture" }.freeze
 
   belongs_to :seller
   belongs_to :plant, optional: true
@@ -16,7 +19,7 @@ class StockItem < ApplicationRecord
 
   enum :kind, KINDS.index_by(&:itself), validate: true
 
-  normalizes :name, :cultivar, :botanical_name, :size, :code, with: ->(value) { value.squish.presence }
+  normalizes :name, :cultivar, :botanical_name, :size, :code, :form, with: ->(value) { value.squish.presence }
 
   validates :name, presence: true, length: { maximum: 120 }
   validates :cultivar, :botanical_name, length: { maximum: 120 }
@@ -25,6 +28,7 @@ class StockItem < ApplicationRecord
   validate :code_unique_in_seller
   validates :price_cents, :cost_cents, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true
   validates :notes, length: { maximum: 2000 }
+  validates :form, inclusion: { in: FORMS.keys }, allow_nil: true
 
   before_create :assign_code
 
@@ -48,6 +52,7 @@ class StockItem < ApplicationRecord
 
   def archived? = archived_at.present?
   def label = [ name, cultivar && "‘#{cultivar}’" ].compact.join(" ")
+  def form_label = FORMS[form]
 
   # Balances by location with what's held there: [Stock::Position, …].
   def positions

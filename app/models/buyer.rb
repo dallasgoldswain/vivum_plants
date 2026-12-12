@@ -15,6 +15,7 @@ class Buyer < ApplicationRecord
   has_many :consents, class_name: "BuyerConsent", dependent: :delete_all
   has_many :holds, class_name: "StockHold", dependent: :restrict_with_error
   has_many :orders, dependent: :restrict_with_error
+  has_many :plant_requests, dependent: :destroy
 
   normalizes :name, with: ->(value) { value.squish }
   normalizes :email, with: ->(value) { value.strip.downcase.presence }

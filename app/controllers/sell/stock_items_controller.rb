@@ -71,7 +71,7 @@ class Sell::StockItemsController < Sell::BaseController
     end
 
     def item_params
-      params.expect(stock_item: %i[ kind name cultivar botanical_name size price cost code notes ])
+      params.expect(stock_item: %i[ kind name cultivar botanical_name size form price cost code notes ]).then { capability?("stock.form") ? it : it.except(:form) }
     end
 
     def available(item)

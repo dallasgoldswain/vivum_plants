@@ -12,7 +12,7 @@
     <h2 class="vv-h3 mt-2"><%= @stock_item.label %></h2>
 
     <p class="vv-caption mt-1">
-      <%= [ @stock_item.code, stock_kind_label(@stock_item.kind), @stock_item.size, @stock_item.botanical_name, ("Archived" if @stock_item.archived?) ].compact.join(" · ") %>
+      <%= [ @stock_item.code, stock_kind_label(@stock_item.kind), @stock_item.size, (@stock_item.form_label if capability?("stock.form")), @stock_item.botanical_name, ("Archived" if @stock_item.archived?) ].compact.join(" · ") %>
     </p>
 
     <% if prices %>

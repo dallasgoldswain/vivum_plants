@@ -137,6 +137,12 @@ The first version of VIVUM Plants, for our pilot collectors and sellers.
   recording each claim. Check them in one list, confirm, and the first to comment gets the
   plant, with everyone after them on the waitlist. Pasting the same messages again doesn't
   claim twice.
+- Keep track of plants your buyers are looking for. Record a request, or share your own
+  request form so buyers can ask without an account. VIVUM shows the stock that fits best,
+  and you send an offer on WhatsApp that the buyer accepts with one tap, which holds the
+  plant on their order.
+- See what everyone is waiting for on the Wanted List, grouped by plant and by cutting,
+  rooted cutting, plant or tissue culture, and offer one plant to several buyers at once.
 - Move a plant from your own collection into your business's stock, and back again while
   nothing is held. Its history stays with the plant.
 - Find short guides under Help, search them, or use the Help link beside a page's heading.

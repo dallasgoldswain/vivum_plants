@@ -45,7 +45,7 @@ pilot readiness. Batches marked "After pilot" wait for feedback from real seller
 | B25 | Live sale sessions, auctions, Quick Claim, backup bidder | LS01–LS04, D14, D209–D218 | B22 | Done |
 | B26 | Sale Closeout | SC01, SC02, D219–D228 | B25 | Done |
 | B27 | To ship list, order slips, pickup and manual tracking | PK01, PK02, SH (manual), D240–D244 | B22 | Done (re-scoped, D229–D238 superseded) |
-| B28 | Plant requests, offers and Wanted List | RQ01, RQ02, WL01, D285–D292 | B19, B21, B30, B45 | Discussed |
+| B28 | Plant requests, offers and Wanted List | RQ01, RQ02, WL01, D285–D292 | B19, B21, B30, B45 | Done |
 | B29 | Seller business profile and standard branding | BR01, D250–D258 | B02 | Done |
 | B30 | Buyer links (order, tracking, receipt, EFT details) | WB01, D247, D259–D268 | B22, B23 | Done |
 | B31 | Care sheets, care packs, PDF, QR labels (seller-written templates until the library, B18, exists) | CP01, CP02, QR01 | B22 | After pilot (D248) |
@@ -1416,7 +1416,7 @@ reference is `11 Dec 2026 10:02 · Sam` (seconds when the copy has them). The pa
 turns off Turbo because the review page is a render, not a redirect. Help topic
 `paste-claims` reviewed.
 
-### B28 Plant requests, offers and Wanted List — discussed 2026-12-12
+### B28 Plant requests, offers and Wanted List — discussed and built 2026-12-12
 
 **Scope**
 - **Requests (D285, D289):** owners and managers record a request for a buyer: plant name
@@ -1452,3 +1452,21 @@ matching stock arrives; the cross-seller Wanted Board.
   own link.
 - Open requests close after 90 days unless extended.
 - Host/packers and other sellers see no requests.
+
+**Built notes:** `PlantRequest` stores open, fulfilled or closed; "Offered" is shown when an
+open request has a live offer, so withdrawing or an offer running out returns it to open.
+`closes_at` is 90 days ahead and **Keep open** resets it; the daily
+`PlantRequest.close_expired!` skips requests with a live offer. Suggestions match any word of
+three or more letters of the plant name against stock name, cultivar and botanical name,
+keep only items with units available, and rank by the three fit checks. An offer has its own
+expiry and a separate hold time after accepting (both 48 hours by default); a blank price is
+the item's price, and a new offer on a request withdraws the live one. `PlantOffer#accept!`
+locks the request and offer, adds the line to the buyer's open unpaid `request` order that
+has no receipt (or a new order) and reserves until the later of the order's current hold and
+now plus the hold time; a refusal rolls everything back. After accepting, the buyer lands on
+their order link page when `buyer.order_link` is on. The public form needs a name, a valid
+number and the consent tick; it records a `whatsapp_messages` consent if the buyer hasn't
+one, has a hidden `website` field for bots, and allows 5 posts per 10 minutes. Seller form
+tokens are made the first time the Requests page shows the link. Buyer merge moves requests,
+export lists them, and deletion removes them. Help topics `plant-requests` and `wanted-list`
+await review.

@@ -1,5 +1,5 @@
 # A buyer's data request (PR05, D177): their data as JSON, or deletion. Deleting wipes
-# contacts, addresses and consents, unlinks aliases and keeps an anonymised record so holds
+# contacts, addresses, consents and plant requests, unlinks aliases and keeps an anonymised record so holds
 # and the stock history read "Deleted buyer". Orders are seller records kept for 5 years with
 # their own name and address copies (PR07, D188), so open ones must be closed first.
 module Buyer::Erasure
@@ -16,6 +16,10 @@ module Buyer::Erasure
       holds: holds.includes(:stock_item).order(:created_at).map { { item: it.stock_item.code, quantity: it.quantity, state: it.state, held_until: it.expires_at.iso8601, created_at: it.created_at.iso8601 } },
       sale_results: SaleLot.where(winner_buyer_id: id).or(SaleLot.where(backup_buyer_id: id)).includes(:sale_session, :stock_item).order(:id).map do |lot|
         { session: lot.sale_session.name, lot: lot.number, item: lot.stock_item.code, role: lot.winner_buyer_id == id ? "winner" : "backup", bid_cents: lot.winner_buyer_id == id ? lot.price_cents : lot.backup_bid_cents, state: lot.state, at: lot.resolved_at&.iso8601 }
+      end,
+      plant_requests: plant_requests.includes(offers: :stock_item).order(:id).map do |request|
+        { plant: request.plant_name, form: request.form, quantity: request.quantity, budget_cents: request.budget_cents, town: request.town, province: request.province, source: request.source, notes: request.notes, status: request.status, created_at: request.created_at.iso8601,
+          offers: request.offers.map { { item: it.stock_item.code, price_cents: it.price_cents, quantity: it.quantity, status: it.status, expires_at: it.expires_at.iso8601 } } }
       end,
       sale_claims: SaleClaim.where(buyer_id: id).includes(claim_item: %i[ sale_session stock_item ]).order(:id).map { { session: it.sale_session.name, item: it.stock_item.code, quantity: it.quantity, price_cents: it.price_cents, state: it.state, at: it.created_at.iso8601 } },
       orders: orders.includes(:lines).order(:number).map do |order|
@@ -36,6 +40,7 @@ module Buyer::Erasure
       SaleLot.where(winner_buyer_id: id).update_all(winner_name: Buyer::DELETED_NAME)
       SaleLot.where(backup_buyer_id: id).update_all(backup_name: Buyer::DELETED_NAME)
       SaleClaim.where(buyer_id: id).update_all(holder_name: Buyer::DELETED_NAME)
+      plant_requests.destroy_all
       addresses.delete_all
       consents.delete_all
       verifications.delete_all

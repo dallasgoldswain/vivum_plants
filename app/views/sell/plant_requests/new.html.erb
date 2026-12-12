@@ -1,0 +1,43 @@
+<% content_for :title, "New request · #{Current.seller.name} · VIVUM Plants" %>
+
+<%= render "sell/stock_items/header", help: "plant-requests" %>
+
+<div class="card">
+  <header>
+    <h2>New request</h2>
+    <p>What is the buyer looking for? A request doesn't hold any stock.</p>
+  </header>
+
+  <section>
+    <%= form_with model: [ :sell, @plant_request ], class: "form grid gap-4" do |form| %>
+      <% if @plant_request.errors.any? %>
+        <div class="alert-destructive" role="alert">
+          <h3>Couldn't save</h3>
+
+          <section>
+            <%= @plant_request.errors.full_messages.to_sentence %>.
+          </section>
+        </div>
+      <% end %>
+
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div class="grid gap-2">
+          <%= form.label :buyer_id, "Buyer" %>
+          <%= form.collection_select :buyer_id, @buyers, :id, :name, { prompt: "Choose a buyer…" }, required: true, class: "select" %>
+        </div>
+
+        <div class="grid gap-2">
+          <%= form.label :contact_preference, "Contact by" %>
+          <%= form.select :contact_preference, Buyer::CONTACT_PREFERENCES.invert, {}, class: "select" %>
+        </div>
+      </div>
+
+      <%= render "sell/plant_requests/fields", form: form, form_shown: capability?("stock.form") %>
+
+      <div class="flex flex-wrap gap-2">
+        <%= form.submit "Save request", class: "btn" %>
+        <%= link_to "Cancel", sell_plant_requests_path, class: "btn-ghost" %>
+      </div>
+    <% end %>
+  </section>
+</div>

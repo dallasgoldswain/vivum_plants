@@ -5,6 +5,7 @@ class Seller < ApplicationRecord
   belongs_to :plan
   has_many :stock_imports, dependent: :delete_all
   has_many :sale_sessions, dependent: :destroy
+  has_many :plant_requests, dependent: :destroy
   has_many :stock_items, dependent: :destroy
   has_many :stock_locations, dependent: :destroy
   has_many :stock_movements, dependent: :delete_all
@@ -47,6 +48,11 @@ class Seller < ApplicationRecord
   scope :free_period_ended, -> { where(billing_mode: %w[ pilot comp ]).where(free_until: ...Date.current) }
 
   def free? = billing_pilot? || billing_comp?
+
+  # The public request form's link (D289), made the first time it's shown.
+  def request_form_token!
+    request_form_token || (update!(request_form_token: SecureRandom.urlsafe_base64(12)) && request_form_token)
+  end
 
   # D67: owners are prompted to choose a paid plan; access is not reduced.
   def free_period_ended?

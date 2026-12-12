@@ -1,5 +1,5 @@
-# Two records for one person become one, by hand only (D178): aliases, holds, orders, addresses
-# and consents move to the kept buyer and the other is removed.
+# Two records for one person become one, by hand only (D178): aliases, holds, orders, requests,
+# addresses and consents move to the kept buyer and the other is removed.
 module Buyer::Merging
   extend ActiveSupport::Concern
 
@@ -10,6 +10,7 @@ module Buyer::Merging
       other.aliases.update_all(buyer_id: id)
       other.holds.update_all(buyer_id: id)
       other.orders.update_all(buyer_id: id)
+      other.plant_requests.update_all(buyer_id: id)
       SaleLot.where(winner_buyer_id: other.id).update_all(winner_buyer_id: id)
       SaleLot.where(backup_buyer_id: other.id).update_all(backup_buyer_id: id)
       SaleClaim.where(buyer_id: other.id).update_all(buyer_id: id)

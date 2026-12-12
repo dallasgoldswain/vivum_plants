@@ -1,0 +1,83 @@
+<% content_for :title, "Requests · #{Current.seller.name} · VIVUM Plants" %>
+
+<%= render "sell/stock_items/header", help: "plant-requests" %>
+
+<div class="flex flex-wrap items-center justify-between gap-2">
+  <h2 class="vv-h3">Requests</h2>
+
+  <div class="flex flex-wrap gap-2">
+    <% if capability?("requests.wanted_list") %>
+      <%= link_to "Wanted List", sell_wanted_list_path, class: "btn-ghost" %>
+    <% end %>
+
+    <%= link_to "New request", new_sell_plant_request_path, class: "btn" %>
+  </div>
+</div>
+
+<% if capability?("requests.form") %>
+  <div class="card" id="request_form_link">
+    <header>
+      <h2>Your request form</h2>
+
+      <p>
+        Share this link in your WhatsApp group or status. Buyers ask for a plant
+        without an account, and their request appears here.
+      </p>
+    </header>
+
+    <section class="flex flex-wrap items-center gap-2">
+      <% url = request_form_url(Current.seller.request_form_token!) %>
+      <code class="min-w-0 flex-1 truncate text-sm"><%= url %></code>
+
+      <span
+        class="inline-flex items-center gap-2"
+        data-controller="copy"
+        data-copy-text-value="<%= url %>"
+      >
+        <button type="button" class="btn-sm-outline" data-action="copy#copy">Copy link</button>
+        <span data-copy-target="status" role="status"></span>
+      </span>
+    </section>
+  </div>
+<% end %>
+
+<%= form_with url: sell_plant_requests_path, method: :get, class: "flex flex-wrap gap-2" do |form| %>
+  <%= form.label :filter, "Show", class: "sr-only" %>
+  <%= form.select :filter, [ [ "Open", "open" ], [ "Fulfilled", "fulfilled" ], [ "Closed", "closed" ], [ "All", "all" ] ], { selected: @filter }, class: "select w-auto" %>
+  <%= form.submit "Filter", name: nil, class: "btn-outline" %>
+<% end %>
+
+<% if @plant_requests.any? %>
+  <ul class="grid gap-2" id="plant_requests">
+    <% @plant_requests.each do |plant_request| %>
+      <li>
+        <%= link_to sell_plant_request_path(plant_request), class: "vv-plant-row" do %>
+          <span class="grid min-w-0 flex-1 gap-0.5">
+            <span class="truncate font-medium"><%= plant_request.label %> · <%= plant_request.buyer.name %></span>
+
+            <span class="vv-caption truncate">
+              × <%= plant_request.quantity %>
+              <% if plant_request.budget_cents %>
+                · up to <%= rands(plant_request.budget_cents) %>
+              <% end %>
+              <% if (place = [ plant_request.town, plant_request.province ].compact.join(", ")).present? %>
+                · <%= place %>
+              <% end %>
+            </span>
+          </span>
+
+          <span class="badge-secondary"><%= plant_request.status_label %></span>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <div class="card">
+    <section>
+      <p>
+        No requests here. Choose New request when a buyer asks you for a plant,
+        or share your request form.
+      </p>
+    </section>
+  </div>
+<% end %>

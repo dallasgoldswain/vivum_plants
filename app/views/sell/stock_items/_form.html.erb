@@ -42,6 +42,13 @@
       <%= form.text_field :size, maxlength: 60, placeholder: "e.g. 12 cm pot" %>
     </div>
 
+    <% if capability?("stock.form") %>
+      <div class="grid gap-2">
+        <%= form.label :form, "Form" %>
+        <%= form.select :form, StockItem::FORMS.invert, { include_blank: "Not set" }, class: "select" %>
+      </div>
+    <% end %>
+
     <div class="grid gap-2">
       <%= form.label :code, "Code" %>
       <%= form.text_field :code, maxlength: 30, placeholder: (stock_item.new_record? ? "Leave blank for the next S- number" : nil) %>

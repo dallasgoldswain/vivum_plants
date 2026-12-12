@@ -1,0 +1,39 @@
+<%# What a buyer is looking for (RQ01, D286): shared by the seller's form and the public form. %>
+<div class="grid gap-2">
+  <%= form.label :plant_name, "Plant" %>
+  <%= form.text_field :plant_name, required: true, maxlength: 120, placeholder: "e.g. Monstera Thai Constellation" %>
+</div>
+
+<div class="grid gap-3 sm:grid-cols-2">
+  <% if form_shown %>
+    <div class="grid gap-2">
+      <%= form.label :form, "Form" %>
+      <%= form.select :form, StockItem::FORMS.invert, { include_blank: "Any" }, class: "select" %>
+    </div>
+  <% end %>
+
+  <div class="grid gap-2">
+    <%= form.label :quantity, "How many" %>
+    <%= form.number_field :quantity, min: 1, max: PlantRequest::MAX_QUANTITY, step: 1, required: true %>
+  </div>
+
+  <div class="grid gap-2">
+    <%= form.label :budget, "Budget per plant (R, optional)" %>
+    <%= form.number_field :budget, min: 0, step: "0.01", inputmode: "decimal" %>
+  </div>
+
+  <div class="grid gap-2">
+    <%= form.label :town, "Town (optional)" %>
+    <%= form.text_field :town, maxlength: 80 %>
+  </div>
+
+  <div class="grid gap-2">
+    <%= form.label :province, "Province (optional)" %>
+    <%= form.select :province, BuyerAddress::PROVINCES, { include_blank: "—" }, class: "select" %>
+  </div>
+</div>
+
+<div class="grid gap-2">
+  <%= form.label :notes, "Anything else (optional)" %>
+  <%= form.text_area :notes, rows: 3, maxlength: 1000, placeholder: "e.g. size, variegation, when you need it" %>
+</div>

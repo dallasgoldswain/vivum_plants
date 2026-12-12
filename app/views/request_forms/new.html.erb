@@ -1,0 +1,77 @@
+<% content_for :title, "Ask #{@seller.name} for a plant" %>
+
+<div>
+  <p class="vv-kicker mb-2"><%= @seller.name %></p>
+  <h1 class="vv-h2">Looking for a plant?</h1>
+</div>
+
+<% if flash[:alert] %>
+  <div class="alert-destructive" role="alert">
+    <section><%= flash[:alert] %></section>
+  </div>
+<% end %>
+
+<div class="card" id="request_form">
+  <% if @sent %>
+    <header>
+      <h2>Thank you, your request is in</h2>
+
+      <p>
+        <%= @seller.name %> will message you on WhatsApp if they find it. You
+        can close this page, or ask for another plant below.
+      </p>
+    </header>
+
+    <section>
+      <%= link_to "Ask for another plant", request_form_path(params[:token]), class: "btn-outline" %>
+    </section>
+  <% else %>
+    <header>
+      <p>
+        Tell <%= @seller.name %> what you're after. They'll message you on
+        WhatsApp if they have it or find it.
+      </p>
+    </header>
+
+    <section>
+      <%= form_with model: @plant_request, url: request_form_path(params[:token]), class: "form grid gap-4" do |form| %>
+        <% if @errors.present? %>
+          <div class="alert-destructive" role="alert">
+            <h3>Please check</h3>
+            <section><%= @errors.to_sentence %></section>
+          </div>
+        <% end %>
+
+        <div class="grid gap-3 sm:grid-cols-2">
+          <div class="grid gap-2">
+            <%= label_tag :name, "Your name" %>
+            <%= text_field_tag :name, @name, required: true, maxlength: 120, autocomplete: "name" %>
+          </div>
+
+          <div class="grid gap-2">
+            <%= label_tag :phone, "WhatsApp number" %>
+            <%= telephone_field_tag :phone, @phone, required: true, maxlength: 20, autocomplete: "tel", placeholder: "082 123 4567" %>
+          </div>
+        </div>
+
+        <%= render "sell/plant_requests/fields", form: form, form_shown: Capabilities.enabled?("stock.form", seller: @seller) %>
+
+        <div class="hidden" aria-hidden="true">
+          <%= label_tag :website, "Leave this empty" %>
+          <%= text_field_tag :website, nil, tabindex: -1, autocomplete: "off" %>
+        </div>
+
+        <label class="flex min-h-11 items-start gap-2 text-sm font-normal">
+          <%= check_box_tag :consent, "1", false, required: true, class: "mt-1" %>
+
+          <span>
+            <%= @seller.name %> may contact me on WhatsApp about this request.
+            <span class="vv-caption block"><%= @seller.name %> keeps your name, number and request to find your plant. Ask them to delete it at any time.</span>
+          </span>
+        </label>
+
+        <div><%= form.submit "Send request", class: "btn" %></div>
+      <% end %>
+    </section>
+  <% end %>
+</div>

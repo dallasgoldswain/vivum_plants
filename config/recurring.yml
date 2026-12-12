@@ -25,6 +25,9 @@ development:
   purge_audit_events:
     class: PurgeAuditEventsJob
     schedule: every day at 3am
+  close_expired_plant_requests:
+    command: "PlantRequest.close_expired!"
+    schedule: every day at 2:30am
 
 production:
   expire_stock_imports:
@@ -42,6 +45,9 @@ production:
   purge_audit_events:
     class: PurgeAuditEventsJob
     schedule: every day at 3am
+  close_expired_plant_requests:
+    command: "PlantRequest.close_expired!"
+    schedule: every day at 2:30am
   clear_solid_queue_finished_jobs:
     command: "SolidQueue::Job.clear_finished_in_batches(sleep_between_batches: 0.3)"
     schedule: every hour at minute 12

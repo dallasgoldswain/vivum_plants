@@ -1,0 +1,130 @@
+<% content_for :title, "Wanted List · #{Current.seller.name} · VIVUM Plants" %>
+
+<%= render "sell/stock_items/header", help: "wanted-list" %>
+
+<% if @group %>
+  <% first = @group.first %>
+
+  <div class="grid gap-1">
+    <%= link_to "← Wanted List", sell_wanted_list_path, class: "vv-kicker underline-offset-4 hover:underline" %>
+
+    <h2 class="vv-h3"><%= first.label %></h2>
+
+    <p class="vv-caption">
+      <%= pluralize(@group.size, "request") %> ·
+      <%= pluralize(@group.sum(&:quantity), "plant") %> wanted
+    </p>
+  </div>
+
+  <%= form_with url: offer_sell_wanted_list_path, class: "form grid gap-4", id: "wanted_group" do |form| %>
+    <div class="card">
+      <section class="overflow-x-auto">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Offer</th>
+              <th scope="col">Buyer</th>
+              <th scope="col">Qty</th>
+              <th scope="col">Budget</th>
+              <th scope="col">Where</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <% @group.each do |plant_request| %>
+              <tr id="<%= dom_id(plant_request) %>">
+                <td>
+                  <%= check_box_tag "request_ids[]", plant_request.id, !plant_request.offered?, id: "request_#{plant_request.id}", aria: { label: "Offer to #{plant_request.buyer.name}" } %>
+                </td>
+
+                <td>
+                  <%= link_to plant_request.buyer.name, sell_plant_request_path(plant_request), class: "underline underline-offset-4" %>
+                </td>
+
+                <td><%= plant_request.quantity %></td>
+
+                <td>
+                  <%= plant_request.budget_cents ? rands(plant_request.budget_cents) : "—" %>
+                </td>
+
+                <td>
+                  <%= [ plant_request.town, plant_request.province ].compact.join(", ").presence || "—" %>
+                </td>
+
+                <td>
+                  <% if (offer = plant_request.live_offer) %>
+                    <%= link_to "Send offer", offer.whatsapp_url(plant_offer_url(offer.token)), target: "_blank", rel: "noopener noreferrer", class: "btn-sm" %>
+                  <% else %>
+                    <%= plant_request.status_label %>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </section>
+    </div>
+
+    <% if capability?("requests.offers") %>
+      <div class="card">
+        <header>
+          <h2>Offer one plant to the ticked requests</h2>
+
+          <p>
+            Each buyer gets their own offer and link, for the quantity they
+            asked for.
+          </p>
+        </header>
+
+        <section class="grid gap-4">
+          <%= render "sell/plant_requests/offer_form", prefix: "wanted", suggestions: @suggestions %>
+
+          <div><%= form.submit "Make offers", class: "btn" %></div>
+        </section>
+      </div>
+    <% end %>
+  <% end %>
+<% else %>
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <h2 class="vv-h3">Wanted List</h2>
+    <%= link_to "Requests", sell_plant_requests_path, class: "btn-ghost" %>
+  </div>
+
+  <% if @groups.any? %>
+    <ul class="grid gap-2" id="wanted">
+      <% @groups.each do |group| %>
+        <li>
+          <%= link_to sell_wanted_list_path(plant: group.key.first, form: group.key.last), class: "vv-plant-row" do %>
+            <span class="grid min-w-0 flex-1 gap-0.5">
+              <span class="truncate font-medium"><%= group.plant_name %><%= ", #{group.form_label.downcase}" if group.form_label %></span>
+
+              <span class="vv-caption truncate">
+                <%= pluralize(group.quantity, "plant") %>
+
+                <% if group.budgets.any? %>
+                  · <%= group.budgets.map { rands(it) }.join("–") %>
+                <% end %>
+
+                <% if group.provinces.any? %>
+                  · <%= group.provinces.join(", ") %>
+                <% end %>
+              </span>
+            </span>
+
+            <span class="badge-secondary"><%= pluralize(group.requests.size, "request") %></span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <div class="card">
+      <section>
+        <p>
+          Nobody is waiting for a plant right now. Open requests appear here,
+          grouped by plant and form.
+        </p>
+      </section>
+    </div>
+  <% end %>
+<% end %>

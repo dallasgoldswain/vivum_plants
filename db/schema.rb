@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -749,6 +749,63 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
     t.index ["key"], name: "index_plans_on_key", unique: true
   end
 
+  create_table "plant_offers", force: :cascade do |t|
+    t.bigint "plant_request_id", null: false
+    t.bigint "stock_item_id", null: false
+    t.integer "price_cents", null: false
+    t.integer "quantity", null: false
+    t.datetime "expires_at", null: false
+    t.integer "hold_hours", null: false
+    t.string "token", null: false
+    t.string "token_digest", null: false
+    t.string "status", default: "open", null: false
+    t.datetime "accepted_at"
+    t.bigint "order_id"
+    t.datetime "withdrawn_at"
+    t.bigint "created_by_id"
+    t.bigint "withdrawn_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_by_id"], name: "index_plant_offers_on_created_by_id"
+    t.index ["order_id"], name: "index_plant_offers_on_order_id"
+    t.index ["plant_request_id"], name: "index_plant_offers_on_plant_request_id"
+    t.index ["stock_item_id"], name: "index_plant_offers_on_stock_item_id"
+    t.index ["token_digest"], name: "index_plant_offers_on_token_digest", unique: true
+    t.index ["withdrawn_by_id"], name: "index_plant_offers_on_withdrawn_by_id"
+    t.check_constraint "hold_hours > 0", name: "plant_offers_hold_hours_positive"
+    t.check_constraint "price_cents >= 0", name: "plant_offers_price_not_negative"
+    t.check_constraint "quantity > 0", name: "plant_offers_quantity_positive"
+  end
+
+  create_table "plant_requests", force: :cascade do |t|
+    t.bigint "seller_id", null: false
+    t.bigint "buyer_id", null: false
+    t.string "plant_name", null: false
+    t.string "form"
+    t.integer "quantity", default: 1, null: false
+    t.integer "budget_cents"
+    t.string "town"
+    t.string "province"
+    t.string "contact_preference", default: "whatsapp", null: false
+    t.string "source", null: false
+    t.text "notes"
+    t.string "status", default: "open", null: false
+    t.string "close_reason"
+    t.datetime "closes_at", null: false
+    t.datetime "closed_at"
+    t.bigint "created_by_id"
+    t.bigint "closed_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["buyer_id"], name: "index_plant_requests_on_buyer_id"
+    t.index ["closed_by_id"], name: "index_plant_requests_on_closed_by_id"
+    t.index ["created_by_id"], name: "index_plant_requests_on_created_by_id"
+    t.index ["seller_id", "status"], name: "index_plant_requests_on_seller_id_and_status"
+    t.index ["seller_id"], name: "index_plant_requests_on_seller_id"
+    t.check_constraint "budget_cents IS NULL OR budget_cents >= 0", name: "plant_requests_budget_not_negative"
+    t.check_constraint "quantity > 0", name: "plant_requests_quantity_positive"
+  end
+
   create_table "plant_setups", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.bigint "plant_id", null: false
@@ -1033,7 +1090,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
     t.string "bank_branch_code"
     t.string "bank_account_type"
     t.jsonb "message_templates", default: {}, null: false
+    t.string "request_form_token"
     t.index ["plan_id"], name: "index_sellers_on_plan_id"
+    t.index ["request_form_token"], name: "index_sellers_on_request_form_token", unique: true
   end
 
   create_table "sessions", force: :cascade do |t|
@@ -1128,6 +1187,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
     t.datetime "archived_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "form"
     t.index "seller_id, lower((code)::text)", name: "index_stock_items_on_seller_and_code", unique: true
     t.index ["cover_photo_id"], name: "index_stock_items_on_cover_photo_id"
     t.index ["moved_by_id"], name: "index_stock_items_on_moved_by_id"
@@ -1286,6 +1346,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
   add_foreign_key "photos", "plants", on_delete: :cascade
   add_foreign_key "photos", "stock_items", on_delete: :cascade
   add_foreign_key "photos", "users"
+  add_foreign_key "plant_offers", "orders"
+  add_foreign_key "plant_offers", "plant_requests"
+  add_foreign_key "plant_offers", "stock_items"
+  add_foreign_key "plant_offers", "users", column: "created_by_id"
+  add_foreign_key "plant_offers", "users", column: "withdrawn_by_id"
+  add_foreign_key "plant_requests", "buyers"
+  add_foreign_key "plant_requests", "sellers"
+  add_foreign_key "plant_requests", "users", column: "closed_by_id"
+  add_foreign_key "plant_requests", "users", column: "created_by_id"
   add_foreign_key "plant_setups", "plants", on_delete: :cascade
   add_foreign_key "plant_setups", "recipe_versions", on_delete: :restrict
   add_foreign_key "plant_setups", "users"

@@ -1,0 +1,30 @@
+<%# Offer one stock item (RQ02, D288): suggestions first, then the rest of the stock. %>
+<div class="grid gap-3 sm:grid-cols-2">
+  <div class="grid gap-2 sm:col-span-2">
+    <%= label_tag "#{prefix}_stock_item_id", "Plant to offer" %>
+    <% others = Current.seller.stock_items.active.by_name.where.not(id: suggestions.map { it.first.id }).map { [ "#{it.code} · #{it.label}", it.id ] } %>
+    <%= select_tag :stock_item_id, grouped_options_for_select({ "Suggested" => suggestions.map { |item, available| [ "#{item.code} · #{item.label}#{" · #{item.form_label}" if item.form_label} · #{available} available · #{item.price_cents ? rands(item.price_cents) : 'no price'}", item.id ] }, "Other stock" => others }.compact_blank), id: "#{prefix}_stock_item_id", required: true, class: "select" %>
+  </div>
+
+  <div class="grid gap-2">
+    <%= label_tag "#{prefix}_price", "Price per plant (R)" %>
+    <%= number_field_tag :price, nil, id: "#{prefix}_price", min: 0, step: "0.01", inputmode: "decimal", placeholder: "The plant's price" %>
+  </div>
+
+  <% if local_assigns[:quantity] %>
+    <div class="grid gap-2">
+      <%= label_tag "#{prefix}_quantity", "Quantity" %>
+      <%= number_field_tag :quantity, quantity, id: "#{prefix}_quantity", min: 1, max: PlantRequest::MAX_QUANTITY, step: 1 %>
+    </div>
+  <% end %>
+
+  <div class="grid gap-2">
+    <%= label_tag "#{prefix}_expires_in_hours", "Offer open for (hours)" %>
+    <%= number_field_tag :expires_in_hours, PlantOffer::DEFAULT_HOURS, id: "#{prefix}_expires_in_hours", min: 1, max: PlantOffer::MAX_HOURS, step: 1, required: true %>
+  </div>
+
+  <div class="grid gap-2">
+    <%= label_tag "#{prefix}_hold_hours", "Hold after accepting (hours)" %>
+    <%= number_field_tag :hold_hours, PlantOffer::DEFAULT_HOURS, id: "#{prefix}_hold_hours", min: 1, max: PlantOffer::MAX_HOURS, step: 1, required: true %>
+  </div>
+</div>

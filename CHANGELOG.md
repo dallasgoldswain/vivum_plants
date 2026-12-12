@@ -420,6 +420,22 @@ Unreleased. Reference PRD requirement or decision IDs (e.g. SO02, D35) where the
   and sender become the claim's `message_reference`, so a repeated message is skipped. The
   pasted text isn't stored, and the `pasted` parameter is filtered from logs. New
   `sales.paste_claims` flag, depending on `sales.quick_claim`; help topic `paste-claims`.
+- Plant requests, offers and Wanted List (B28, D285–D292): `PlantRequest` (open, fulfilled,
+  closed; closes 90 days after it's made or kept open, via the daily
+  `PlantRequest.close_expired!` recurring command) and `PlantOffer` (one stock item, price,
+  quantity, expiry and hold hours; encrypted token with a SHA-256 digest). Owners and
+  managers record requests under Sell → Requests; `PlantRequest#suggestions` ranks in-stock
+  items by same form, price within budget and enough units. `PlantOffer#accept!` adds the
+  item to the buyer's unpaid `request` order (or a new one) and reserves it through
+  `Order::Reserving`, so expired, withdrawn or sold-out offers reserve nothing. Public
+  `RequestFormsController` (`/ask/:token`, rate limited, honeypot, consent recorded as a
+  `whatsapp_messages` buyer consent) matches the number to a buyer or creates one;
+  `PlantOffersController` (`/offer/:token`) shows and accepts an offer. The Wanted List
+  (`Sell::WantedListController`) groups open requests by plant and form and makes one offer
+  per ticked request. New `stock_items.form` and `sellers.request_form_token`; buyer merge,
+  export and deletion include requests. The `requests.*` flags are implemented, plus a new
+  `stock.form` flag; Brakeman's `link_to` warning on the `wa.me` offer link is ignored with a
+  note. Help topics `plant-requests` and `wanted-list`.
 - Git `pre-push` hook (`.githooks/pre-push`, installed by `bin/setup`) running Brakeman,
   bundler-audit with `--update`, and importmap audit before each push.
 - Docs: PRD v1.3 and the decision log (D01–D44).

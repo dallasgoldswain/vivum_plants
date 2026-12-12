@@ -1,0 +1,25 @@
+<%# One offer on a request, with its WhatsApp link while it's live (D288). %>
+<li
+  class="flex flex-wrap items-center justify-between gap-2"
+  id="<%= dom_id(offer) %>"
+>
+  <span class="grid gap-0.5">
+    <span class="font-medium"><%= offer.stock_item.code %> · <%= offer.stock_item.label %> · <%= offer.quantity %> × <%= rands(offer.price_cents) %></span>
+
+    <span class="vv-caption">
+      <%= offer.status_label %>
+
+      <% if offer.accepted? && offer.order %>
+        ·
+        <%= link_to offer.order.reference, sell_order_path(offer.order), class: "underline underline-offset-4" %>
+      <% end %>
+    </span>
+  </span>
+
+  <% if offer.live? %>
+    <span class="flex flex-wrap gap-2">
+      <%= link_to "Send on WhatsApp", offer.whatsapp_url(plant_offer_url(offer.token)), target: "_blank", rel: "noopener noreferrer", class: "btn-sm" %>
+      <%= button_to "Withdraw", withdraw_sell_plant_request_offer_path(offer.plant_request, offer), class: "btn-sm-ghost", data: { turbo_confirm: "Withdraw this offer? Its link stops working." } %>
+    </span>
+  <% end %>
+</li>

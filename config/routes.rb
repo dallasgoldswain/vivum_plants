@@ -113,6 +113,11 @@ Rails.application.routes.draw do
   post "v/:token", to: "buyer_verifications#update"
   get "o/:token", to: "order_links#show", as: :buyer_order
   get "o/:token/receipt", to: "order_links#receipt", as: :buyer_order_receipt
+  # A seller's public request form and a buyer's plant offer (D288, D289): no sign-in.
+  get "ask/:token", to: "request_forms#new", as: :request_form
+  post "ask/:token", to: "request_forms#create"
+  get "offer/:token", to: "plant_offers#show", as: :plant_offer
+  post "offer/:token/accept", to: "plant_offers#accept", as: :accept_plant_offer
 
   namespace :sell do
     root "home#show"
@@ -164,6 +169,21 @@ Rails.application.routes.draw do
         resource :merge, only: :create
         resource :export, only: :show
       end
+    end
+    # Plant requests, offers and the Wanted List (RQ01, RQ02, WL01, D285–D292).
+    resources :plant_requests, path: "requests", only: %i[ index show new create ] do
+      member do
+        post :close
+        post :keep_open
+      end
+      scope module: :plant_requests do
+        resources :offers, only: :create do
+          post :withdraw, on: :member
+        end
+      end
+    end
+    resource :wanted_list, path: "wanted", only: :show, controller: "wanted_list" do
+      post :offer
     end
     resources :orders, only: %i[ index show new create update ] do
       scope module: :orders do
