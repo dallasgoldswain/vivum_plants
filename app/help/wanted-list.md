@@ -6,6 +6,8 @@ audience: seller
 capabilities: [requests.wanted_list]
 prerequisites: [plant-requests]
 keywords: [wanted, wanted list, demand, waiting, requests, offer]
+reviewed: 2026-12-12
+reviewed_digest: 38ac8a926872203825fa0fbd3f61182036de32ef0a2c47c52b7f81e05e232e50
 ---
 
 The Wanted List, under **Sell → Requests**, shows your open requests grouped by

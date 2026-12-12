@@ -6,6 +6,8 @@ audience: seller
 capabilities: [requests.manual, requests.form, requests.matching, requests.offers, stock.form]
 prerequisites: [buyers]
 keywords: [request, wanted, looking for, offer, accept, form, rooted, unrooted, cutting, tissue culture]
+reviewed: 2026-12-12
+reviewed_digest: 85bcf9326fd8eab65b3ea8c17521b386ed79e01fcb31be042bfddc25381207b1
 ---
 
 When a buyer asks for a plant you don't have, or don't have yet, record it as a

@@ -1469,4 +1469,4 @@ number and the consent tick; it records a `whatsapp_messages` consent if the buy
 one, has a hidden `website` field for bots, and allows 5 posts per 10 minutes. Seller form
 tokens are made the first time the Requests page shows the link. Buyer merge moves requests,
 export lists them, and deletion removes them. Help topics `plant-requests` and `wanted-list`
-await review.
+reviewed.
