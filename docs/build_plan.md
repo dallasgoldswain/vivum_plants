@@ -1518,4 +1518,4 @@ overpaid. The unsubscribe token is bound to the email address and turns email of
 type. Opening a notification only follows paths inside VIVUM. Web push stays off until
 `client.pwa` is implemented (B35); production needs `web_push.public_key`, `private_key` and
 `subject` in credentials (generate with `WebPush.generate_key`). Help topic `notifications`
-awaits review.
+reviewed.

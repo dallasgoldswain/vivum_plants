@@ -5,6 +5,8 @@ summary: What VIVUM tells you about, in the app, by daily email and by push, and
 audience: everyone
 capabilities: [notifications.in_app, notifications.email_digest, notifications.web_push]
 keywords: [notifications, bell, email, digest, push, quiet hours, unsubscribe, reminders]
+reviewed: 2026-12-12
+reviewed_digest: 08548bde2c06640e185c65cffb98f14491433cf7ab6bfbbfb9d54ab45647a2f7
 ---
 
 **Notifications**, in the menu, lists what VIVUM has told you about in the last
