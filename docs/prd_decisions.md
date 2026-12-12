@@ -539,3 +539,16 @@ Superseded by D240–D244 (Round 38): B27 was re-scoped to a simpler To ship lis
 | D298 | Delivery rules | A delivery record with a unique key per occurrence and channel (such as `digest:2026-12-12` or `offer_accepted:42`), so retries and repeated jobs never send twice (NT02). Push subscriptions the browser reports as gone are removed. |
 | D299 | In-app | A bell in the sidebar with the unread count and a Notifications page with the latest 50 and Mark all read. Each notification links to its record. Notifications are kept for 90 days. Today stays the authority for care (D111). |
 | D300 | Gating (B34) | The existing `notifications.email_digest` and `notifications.web_push` flags, plus a new `notifications.in_app` flag (core) that both depend on. Each notification is audited when it's created, not per delivery. Help topic `notifications`. |
+
+## Round 45 — PWA install (B35) (2026-12-12)
+
+| ID | Question | Decision |
+|----|----------|----------|
+| D301 | Scope | The app becomes installable in the pilot. Offline reading and queued entries built in B10–B14 go behind `client.offline_queue`, so they have an emergency stop. New offline work waits for the pilot (D249). |
+| D302 | Offering the install | A dismissible card on Today and the Sell home, only in a browser and never once installed. It has an Install button where the browser supports one (Android, desktop Chrome and Edge), and the Share → Add to Home Screen steps on iPhone and iPad. Dismissing hides it for 30 days. |
+| D303 | Start page and shortcuts | The installed app opens on Today (`/`). App shortcuts for Sell, Collection and Notifications. |
+| D304 | Identity | Name "VIVUM Plants", short name "VIVUM". Theme forest green #1A3324, background cream #F5F3EE, standalone display. 192 and 512 icons and a maskable icon with safe padding, made from `icon.svg`. |
+| D305 | Push | In the installed app, a one-time "Turn on notifications" card follows install (B34, D297). Settings → Notifications works wherever push is supported. The browser never asks without a tap. |
+| D306 | Updates | When a new version of the app is waiting, a banner says "A new version is ready" with Refresh. Queued offline entries are kept across updates. |
+| D307 | Offline switched off | With `client.offline_queue` off, the service worker caches no pages and forms post online as normal. Entries already queued on a device still sync, so nothing is lost. Installing and push carry on. |
+| D308 | Gating (B35) | `client.pwa` (core) covers the manifest, the install and push cards and the update banner. `client.offline_queue` depends on it and covers offline reading and queues. Help topic `install-app`; `working-offline` is tied to `client.offline_queue`. |

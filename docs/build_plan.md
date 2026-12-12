@@ -73,7 +73,7 @@ pilot readiness. Batches marked "After pilot" wait for feedback from real seller
 | ID | Feature | PRD | Depends on | Status |
 |---|---|---|---|---|
 | B34 | Notifications: in-app, email digest, web push | NT01, NT02, NT04, D293–D300 | B14, B28 | Done |
-| B35 | PWA install and offline care logging | OF02, D249 | B13 | Planned (PWA install in pilot; offline care logging after pilot) |
+| B35 | PWA install and offline care logging | OF02, D249, D301–D308 | B13, B34 | Discussed (PWA install in pilot; new offline care logging after pilot) |
 | B36 | Hotwire Native iOS and Android apps, native push | OF01, D12, D27 | B34 | After pilot (D248) |
 
 ## Phase 5 — Connected flows (each behind a pilot flag)
@@ -1519,3 +1519,35 @@ type. Opening a notification only follows paths inside VIVUM. Web push stays off
 `client.pwa` is implemented (B35); production needs `web_push.public_key`, `private_key` and
 `subject` in credentials (generate with `WebPush.generate_key`). Help topic `notifications`
 reviewed.
+
+### B35 PWA install — discussed 2026-12-12
+
+**Scope**
+- **Install (D301, D304):** a real manifest (VIVUM Plants / VIVUM, forest green and cream,
+  standalone, 192, 512 and maskable icons from `icon.svg`), served at `/manifest.json` and
+  linked from the head.
+- **Install card (D302):** on Today and the Sell home, only in a browser tab; Install button
+  where `beforeinstallprompt` fires, Add to Home Screen steps on iOS; dismissed for 30 days.
+- **Shortcuts (D303):** opens on Today; shortcuts for Sell, Collection and Notifications.
+- **Push card (D305):** in the installed app, a one-time "Turn on notifications" card.
+- **Updates (D306):** "A new version is ready · Refresh" when a service worker is waiting;
+  the queue survives.
+- **Offline gate (D307):** with `client.offline_queue` off, no page caching and forms post
+  online; already-queued entries still sync.
+- **Gating (D308):** `client.pwa`; `client.offline_queue` depends on it. Help topic
+  `install-app`; `working-offline` tied to `client.offline_queue`.
+
+**Deferred:** new offline work, including offline seller screens (after the pilot, D249);
+native apps (B36).
+
+**Acceptance:**
+- Chrome reports the app installable; the manifest has the right name, colours, icons and
+  shortcuts.
+- The install card shows in a browser and not in the installed app; Dismiss hides it for 30
+  days.
+- On iOS the card shows the Add to Home Screen steps, not an Install button.
+- In the installed app, the push card appears once and turning push on saves a subscription.
+- A new service worker shows the refresh banner, and queued entries are kept.
+- With `client.offline_queue` off, nothing is cached and forms post online, while queued
+  entries still sync.
+- With `client.pwa` off, there's no manifest link, no cards and no push.
