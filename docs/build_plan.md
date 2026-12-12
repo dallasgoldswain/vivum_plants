@@ -1627,4 +1627,5 @@ The Docker image build with the PGDG client wasn't run here (Docker was stopped)
 - [ ] Attorney sign-off on `docs/popia_review.md` and the legal texts; Information Officer
       registered
 - [ ] Reviewed legal texts shipped as a new version
+- [ ] `docs/test_plan.md` Parts A and B passed and signed off (Part C)
 - [ ] Seller invitations sent; `pilot:enable` for each once pilot features exist
