@@ -267,6 +267,7 @@ Rails.application.routes.draw do
     get :terms
     get :privacy
     get "seller-terms", action: :seller_terms, as: :seller_terms
+    get "sub-processors", action: :sub_processors, as: :sub_processors
   end
   get "account-deletion", to: "legal#account_deletion", as: :account_deletion_help
 

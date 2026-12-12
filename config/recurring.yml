@@ -42,6 +42,15 @@ development:
     schedule: every day at 2:45am
 
 production:
+  nightly_backup:
+    class: BackupJob
+    schedule: every day at 1:30am
+  error_digest:
+    class: ErrorDigestJob
+    schedule: every 10 minutes
+  purge_old_errors:
+    command: "ErrorEvent.purge_old!"
+    schedule: every day at 2:50am
   expire_stock_imports:
     command: "StockImport.expire_stale!"
     schedule: every hour at minute 20

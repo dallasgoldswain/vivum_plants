@@ -5,6 +5,16 @@
   <h2 class="vv-h2">Create your account</h2>
 </div>
 
+<% if @invite_only %>
+  <div class="alert" id="invite-only">
+    <section>
+      VIVUM Plants is invite-only during the pilot. If you were invited, sign up
+      with the email address your invitation was sent to. A friend's referral
+      link also lets you in.
+    </section>
+  </div>
+<% end %>
+
 <% if @user.errors.any? %>
   <div class="alert-destructive" role="alert">
     <h2>We couldn't create your account</h2>

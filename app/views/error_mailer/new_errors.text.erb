@@ -1,0 +1,8 @@
+New errors in VIVUM Plants:
+<% @errors.each do |error| %>
+
+<%= error.error_class %> (<%= pluralize(error.occurrences, "time") %>)
+<%= error.message %>
+<%= error.location %>
+<%= madmin_error_event_url(error) %>
+<% end %>

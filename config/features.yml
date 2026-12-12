@@ -15,6 +15,7 @@
 #   description   one line, shown in the flag console
 
 # --- Account and access ---
+account.invite_only: { domain: account, state: pilot, implemented: true, internal: true, description: "Sign-up only with an invitation or referral link, for the pilot (D315)" }
 account.profile: { domain: account, state: core, description: "Account profile and email address" }
 account.preferences: { domain: account, state: core, description: "Timezone, units and notification preferences" }
 account.export: { domain: account, state: core, implemented: true, description: "Machine-readable export of a user's data (§26). A legal right, never gated by this flag" }

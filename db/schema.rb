@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -352,6 +352,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_120000) do
     t.datetime "updated_at", null: false
     t.index ["user_id", "status"], name: "index_environments_on_user_id_and_status"
     t.index ["user_id"], name: "index_environments_on_user_id"
+  end
+
+  create_table "error_events", force: :cascade do |t|
+    t.string "fingerprint", null: false
+    t.string "error_class", null: false
+    t.text "message"
+    t.string "location"
+    t.string "source"
+    t.jsonb "context", default: {}, null: false
+    t.text "backtrace"
+    t.integer "occurrences", default: 1, null: false
+    t.datetime "first_seen_at", null: false
+    t.datetime "last_seen_at", null: false
+    t.datetime "notified_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["fingerprint"], name: "index_error_events_on_fingerprint", unique: true
+    t.index ["last_seen_at"], name: "index_error_events_on_last_seen_at"
   end
 
   create_table "flipper_features", force: :cascade do |t|

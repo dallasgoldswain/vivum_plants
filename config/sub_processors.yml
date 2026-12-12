@@ -1,0 +1,23 @@
+# Who processes personal information for VIVUM Plants (POPIA s20–s21, s72; D310, D314). Shown at
+# /legal/sub-processors and in docs/popia_review.md. Keep it true: update it before a new
+# provider receives any personal information. "when" is shown as written.
+- name: Hetzner Online GmbH
+  purpose: Hosts the service, its database and photos, and keeps daily server backups.
+  location: Germany or Finland (European Union)
+  data: Everything in the service
+  when: Always
+- name: Cloudflare, Inc. (R2 storage)
+  purpose: Stores encrypted nightly backups. Cloudflare can't read them.
+  location: European Union
+  data: Encrypted backups of everything in the service
+  when: Always
+- name: Resend, Inc.
+  purpose: Sends our emails, such as sign-in links, invitations and the daily digest.
+  location: United States
+  data: Email address and the email's content
+  when: Always
+- name: Browser push services (Google, Apple, Mozilla, Microsoft)
+  purpose: Deliver push notifications to the browser or phone you turned them on for.
+  location: Varies by browser
+  data: The notification's title and short text, encrypted in transit
+  when: Only if you turn on push

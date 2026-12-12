@@ -471,6 +471,23 @@ Unreleased. Reference PRD requirement or decision IDs (e.g. SO02, D35) where the
   push subscribing moved to `lib/push.js`. Cache names move to v2. `client.pwa` and
   `client.offline_queue` are implemented. Help topic `install-app`; `working-offline` now
   also needs `client.offline_queue`.
+- Pilot readiness (B44, D309–D316): `config/deploy.yml` for one Hetzner server (app with
+  Solid Queue in Puma, PostgreSQL 18 accessory, kamal-proxy SSL, images on ghcr.io, `/up`
+  excluded from the SSL redirect); `.kamal/secrets` reads only from the environment and
+  `config/master.key`. `bin/release` deploys only when the tree is clean, HEAD is
+  `origin/main` and CI on that commit passed. The image installs the PostgreSQL 18 client
+  from the PGDG repository, `age` and `rclone`. `Backup` (nightly `BackupJob`, `bin/backup`,
+  `bin/kamal backup`) dumps the four databases and tars storage, encrypts with age to the
+  credentials' public key and uploads to an S3-compatible bucket with 14-day daily and
+  6-month monthly pruning; `bin/restore` restores one. `ErrorEvent` records exceptions from
+  Rails' error reporter in production (fingerprinted, counted, emails and numbers masked,
+  context filtered), lists them in Madmin, emails operators at most hourly
+  (`ErrorDigestJob`) and purges them after 90 days. New internal `account.invite_only`
+  flag: sign-up then needs a pending invitation for the email or a referral cookie, and
+  refusals are audited. `Pilot.release_core!` and `Pilot.enable!` with `pilot:release_core`
+  and `pilot:enable[seller]` tasks. Public `/legal/sub-processors` page from
+  `config/sub_processors.yml`; the privacy notice names EU hosting and the s72 basis.
+  `docs/runbook.md` and `docs/popia_review.md`.
 - Git `pre-push` hook (`.githooks/pre-push`, installed by `bin/setup`) running Brakeman,
   bundler-audit with `--update`, and importmap audit before each push.
 - Docs: PRD v1.3 and the decision log (D01–D44).

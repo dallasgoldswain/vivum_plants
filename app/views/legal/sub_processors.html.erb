@@ -1,0 +1,39 @@
+<% content_for :title, "Who processes your information · VIVUM Plants" %>
+
+<header class="grid gap-1">
+  <p class="vv-kicker">Privacy</p>
+  <h1>Who processes your information</h1>
+</header>
+
+<p>
+  These providers process personal information for VIVUM Plants, only for the
+  purpose listed. We tell you here before adding a new one. Providers that only
+  work when you turn something on, such as AI assistance or WhatsApp, are named
+  in the <%= link_to "privacy notice", legal_privacy_path %> and added here when
+  they go live.
+</p>
+
+<table class="table" id="sub-processors">
+  <thead>
+    <tr>
+      <th scope="col">Provider</th>
+      <th scope="col">What for</th>
+      <th scope="col">Where</th>
+      <th scope="col">Information</th>
+      <th scope="col">When</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    <% @sub_processors.each do |provider| %>
+      <tr>
+        <th scope="row"><%= provider["name"] %></th>
+
+        <td><%= provider["purpose"] %></td>
+        <td><%= provider["location"] %></td>
+        <td><%= provider["data"] %></td>
+        <td><%= provider["when"] %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

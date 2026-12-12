@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Restores a backup made by Backup (D311) into this environment's databases and storage.
+# Meant for the restore drill on a scratch server, or a real recovery. It overwrites data.
+#
+#   bin/restore path/to/vivum-2026-12-12.tar.age path/to/age-identity.txt
+#
+# The identity file is the age private key kept offline by the founder (docs/runbook.md).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+archive="${1:?archive path}"
+identity="${2:?age identity file}"
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+
+read -r -p "This replaces the ${RAILS_ENV:-development} databases and storage. Type RESTORE to go on: " answer
+[ "$answer" = "RESTORE" ] || { echo "Stopped."; exit 1; }
+
+age --decrypt --identity "$identity" "$archive" | tar --extract --directory "$work"
+
+bin/rails runner '
+  ActiveRecord::Base.configurations.configs_for(env_name: Rails.env).each do |config|
+    db = config.configuration_hash
+    dump = File.join(ARGV[0], "#{config.name}.dump")
+    next warn("No dump for #{config.name}") unless File.exist?(dump)
+    ok = system({ "PGPASSWORD" => db[:password].to_s }, "pg_restore", "--clean", "--if-exists", "--no-owner",
+                "--host", db[:host].to_s.presence || "localhost", "--username", db[:username].to_s, "--dbname", db[:database].to_s, dump)
+    abort("pg_restore failed for #{config.name}") unless ok
+    puts "Restored #{config.name}"
+  end
+' "$work"
+
+tar --extract --file "$work/storage.tar" --directory storage
+echo "Restored storage. Check the app, then sign in and open a plant with photos."

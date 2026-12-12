@@ -92,7 +92,7 @@ pilot readiness. Batches marked "After pilot" wait for feedback from real seller
 
 | ID | Feature | PRD | Depends on | Status |
 |---|---|---|---|---|
-| B44 | Pilot readiness: POPIA review, production deploy, rollout (app store review moves with B36) | §31 step 6, D25–D27, D248, D309–D316 | all pilot features | Discussed |
+| B44 | Pilot readiness: POPIA review, production deploy, rollout (app store review moves with B36) | §31 step 6, D25–D27, D248, D309–D316 | all pilot features | Built (founder steps open) |
 
 ---
 
@@ -1566,7 +1566,7 @@ present. Production must enable `client.pwa` and `client.offline_queue` (core, s
 `Capabilities.sync!` turns them on in development only), or offline reading and queues stay
 off. Help topic `install-app` reviewed.
 
-### B44 Pilot readiness — discussed 2026-12-12
+### B44 Pilot readiness — discussed and built 2026-12-12
 
 **Scope**
 - **Deploy (D309, D313, D316):** a real `config/deploy.yml` for one Hetzner VPS: the app
@@ -1602,3 +1602,29 @@ off. Help topic `install-app` reviewed.
 - `pilot:enable` turns on exactly the pilot flags for one seller and writes an audit event.
 - The sub-processors page lists Hetzner, Resend, the backup bucket and GitHub, and the
   privacy notice links it.
+
+**Built notes:** Code, config and docs are done; the steps that need accounts, money or legal
+sign-off are the founder's and listed in `docs/runbook.md`. The server IP comes from
+`VIVUM_SERVER_IP` on the deploying machine, so `deploy.yml` holds no address. The database
+accessory publishes no port; the app reaches it as `vivum_plants-db` on Kamal's network.
+`BackupJob` runs in Solid Queue at 01:30 UTC and is not retried: a failure goes to the error
+log and email, and `bin/kamal backup` reruns it. `bin/restore` asks for `RESTORE` before it
+overwrites anything. Errors are recorded only in production; handled warnings are skipped.
+`account.invite_only` is a pilot-state internal flag, so development stays open and it's
+switched on by hand in production. `pilot:enable` has nothing to turn on yet, because no
+pilot-stage capability is built; `pilot:release_core` releases core capabilities whose help
+topics are reviewed, including `client.pwa` and `client.offline_queue`. The privacy notice
+text changed but keeps its draft version; the attorney-reviewed version will be a new one.
+The Docker image build with the PGDG client wasn't run here (Docker was stopped); the first
+`kamal setup` will show it.
+
+**Rollout checklist:**
+- [ ] Hetzner server with backups, DNS, GitHub token, R2 bucket, age key, uptime check
+- [ ] Credentials filled in (runbook) and VAPID keys generated
+- [ ] `bin/kamal setup`, `db:seed`, `capabilities:sync`
+- [ ] `account.invite_only` on, then `pilot:release_core`
+- [ ] First backup and restore drill (date and duration noted here)
+- [ ] Attorney sign-off on `docs/popia_review.md` and the legal texts; Information Officer
+      registered
+- [ ] Reviewed legal texts shipped as a new version
+- [ ] Seller invitations sent; `pilot:enable` for each once pilot features exist

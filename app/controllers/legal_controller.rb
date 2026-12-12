@@ -19,4 +19,9 @@ class LegalController < ApplicationController
   # Public steps for deleting an account, for app stores (OF01, D73).
   def account_deletion
   end
+
+  # Who processes personal information for us, from config/sub_processors.yml (D314).
+  def sub_processors
+    @sub_processors = YAML.safe_load_file(Rails.root.join("config/sub_processors.yml"))
+  end
 end

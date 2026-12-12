@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Deploys main to production with Kamal, only when it's safe (D316):
+# - the working tree is clean and HEAD is exactly origin/main;
+# - the latest CI run on main is for that commit and passed.
+# Anything else stops before kamal runs. Usage: bin/release [extra kamal deploy args]
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+[ "$(git rev-parse --abbrev-ref HEAD)" = "main" ] || { echo "Switch to main first."; exit 1; }
+[ -z "$(git status --porcelain --untracked-files=no)" ] || { echo "Commit or stash your changes first."; exit 1; }
+git fetch --quiet origin main
+head="$(git rev-parse HEAD)"
+[ "$head" = "$(git rev-parse origin/main)" ] || { echo "HEAD isn't origin/main. Push or pull first."; exit 1; }
+
+read -r sha status conclusion < <(gh run list --branch main --workflow CI --limit 1 --json headSha,status,conclusion \
+  --jq '.[0] | "\(.headSha) \(.status) \(.conclusion)"')
+[ "$sha" = "$head" ] || { echo "CI hasn't run on ${head:0:7} yet."; exit 1; }
+[ "$status" = "completed" ] || { echo "CI is still running on ${head:0:7}."; exit 1; }
+[ "$conclusion" = "success" ] || { echo "CI on ${head:0:7} is ${conclusion}. Fix it before deploying."; exit 1; }
+
+echo "CI passed on ${head:0:7}. Deploying."
+exec bin/kamal deploy "$@"
