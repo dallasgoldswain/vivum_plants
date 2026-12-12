@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -563,6 +563,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_090000) do
     t.index ["recipient_type", "recipient_id"], name: "index_noticed_notifications_on_recipient"
   end
 
+  create_table "notification_deliveries", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "channel", null: false
+    t.string "key", null: false
+    t.string "state", null: false
+    t.bigint "notification_id"
+    t.datetime "deliver_at", null: false
+    t.datetime "sent_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["notification_id"], name: "index_notification_deliveries_on_notification_id"
+    t.index ["state", "deliver_at"], name: "index_notification_deliveries_on_state_and_deliver_at"
+    t.index ["user_id", "channel", "key"], name: "index_notification_deliveries_on_user_id_and_channel_and_key", unique: true
+    t.index ["user_id"], name: "index_notification_deliveries_on_user_id"
+  end
+
   create_table "order_documents", force: :cascade do |t|
     t.bigint "seller_id", null: false
     t.bigint "order_id", null: false
@@ -867,6 +883,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_090000) do
     t.index ["user_id", "status"], name: "index_plants_on_user_id_and_status"
     t.index ["user_id"], name: "index_plants_on_user_id"
     t.check_constraint "quantity >= 0", name: "plants_quantity_not_negative"
+  end
+
+  create_table "push_subscriptions", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "endpoint", null: false
+    t.string "p256dh_key", null: false
+    t.string "auth_key", null: false
+    t.string "user_agent"
+    t.datetime "last_sent_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["endpoint"], name: "index_push_subscriptions_on_endpoint", unique: true
+    t.index ["user_id"], name: "index_push_subscriptions_on_user_id"
   end
 
   create_table "recipe_components", force: :cascade do |t|
@@ -1245,6 +1274,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_090000) do
     t.integer "last_plant_number", default: 0, null: false
     t.string "time_zone"
     t.datetime "library_choice_at"
+    t.jsonb "notification_preferences", default: {}, null: false
+    t.integer "digest_hour", default: 7, null: false
+    t.integer "quiet_start_hour", default: 21, null: false
+    t.integer "quiet_end_hour", default: 7, null: false
     t.index ["deleted_at"], name: "index_users_on_deleted_at"
     t.index ["deletion_requested_at"], name: "index_users_on_deletion_requested_at"
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
@@ -1312,6 +1345,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_090000) do
   add_foreign_key "measurements", "users"
   add_foreign_key "memberships", "sellers"
   add_foreign_key "memberships", "users"
+  add_foreign_key "notification_deliveries", "noticed_notifications", column: "notification_id", on_delete: :nullify
+  add_foreign_key "notification_deliveries", "users"
   add_foreign_key "order_documents", "order_payments"
   add_foreign_key "order_documents", "orders"
   add_foreign_key "order_documents", "sellers"
@@ -1365,6 +1400,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_090000) do
   add_foreign_key "plants", "photos", column: "cover_photo_id", on_delete: :nullify
   add_foreign_key "plants", "plants", column: "split_from_id", on_delete: :nullify
   add_foreign_key "plants", "users"
+  add_foreign_key "push_subscriptions", "users"
   add_foreign_key "recipe_components", "ingredients", on_delete: :restrict
   add_foreign_key "recipe_components", "recipe_versions", on_delete: :cascade
   add_foreign_key "recipe_versions", "recipes", on_delete: :cascade

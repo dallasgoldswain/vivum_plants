@@ -13,6 +13,8 @@ class PlantOffersController < ApplicationController
 
   def accept
     order = @offer.accept!
+    Notification::Dispatch.call("offer_accepted", recipients: Notification::Dispatch.seller_team(@seller), seller: @seller, record: order, key: "offer_accepted:#{@offer.id}",
+                                                  title: "Offer accepted: #{@offer.stock_item.label}", body: "#{@offer.buyer.name} accepted; it's on #{order.reference}.", path: sell_order_path(order))
     return redirect_to(plant_offer_path(params[:token])) unless Capabilities.enabled?("buyer.order_link", seller: @seller)
 
     redirect_to buyer_order_path(order.buyer_link!(nil).token)

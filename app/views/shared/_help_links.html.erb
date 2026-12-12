@@ -1,4 +1,14 @@
-<%# Help and What's new, in the sidebar and the mobile header (D78, D79). %>
+<%# Notifications, Help and What's new, in the sidebar and the mobile header (D78, D79, D299). %>
+<% if capability?("notifications.in_app") %>
+  <% unread = Current.user.unread_notification_count %>
+  <%= link_to notifications_path, class: [ link_class, "gap-2" ], id: "notifications-link", aria: { current: (current_page?(notifications_path) ? "page" : nil) } do %>
+    Notifications
+    <% if unread.positive? %>
+      <span class="badge"><%= unread > 99 ? "99+" : unread %><span class="sr-only"> unread</span></span>
+    <% end %>
+  <% end %>
+<% end %>
+
 <% if capability?("help.manual") %>
   <%= nav_link_to "Help", help_path, class: link_class %>
 <% end %>

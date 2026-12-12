@@ -34,7 +34,11 @@ class AccountExport
       { codes: user.referral_codes.map { it.slice(:code, :referrals_count, :visits_count, :created_at) }, referred_by_a_code: user.referral.present? }
     },
     "notifications" => ->(user) {
-      user.notifications.order(:created_at).map { it.slice(:type, :created_at, :read_at, :seen_at) }
+      {
+        settings: user.slice(:notification_preferences, :digest_hour, :quiet_start_hour, :quiet_end_hour),
+        push_devices: user.push_subscriptions.order(:created_at).map { { browser: it.device_label, created_at: it.created_at, last_sent_at: it.last_sent_at } },
+        received: user.notifications.includes(:event).order(:created_at).map { { kind: it.kind, title: it.title, body: it.body, created_at: it.created_at, read_at: it.read_at } }
+      }
     },
     "data_requests" => ->(user) {
       user.data_requests.order(:created_at).map { it.slice(:kind, :status, :message, :outcome, :due_on, :created_at, :completed_at) }

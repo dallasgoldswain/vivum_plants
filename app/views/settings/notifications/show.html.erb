@@ -1,0 +1,128 @@
+<% content_for :title, "Notifications · VIVUM Plants" %>
+
+<div>
+  <p class="vv-kicker mb-2">Settings</p>
+
+  <div class="flex items-start justify-between gap-3">
+    <h1 class="vv-h2">Notifications</h1>
+    <%= help_link "notifications" %>
+  </div>
+
+  <p class="vv-caption mt-1">
+    Times are in your timezone, <%= Current.user.time_zone_or_default.name %>.
+  </p>
+</div>
+
+<%= form_with url: settings_notifications_path, method: :patch, id: "notification-settings", class: "form grid max-w-2xl gap-6" do |form| %>
+  <div class="card">
+    <header>
+      <h2>What you get</h2>
+      <p>Untick anything you'd rather not hear about.</p>
+    </header>
+
+    <section class="overflow-x-auto">
+      <table class="table" id="notification-grid">
+        <thead>
+          <tr>
+            <th scope="col">Notification</th>
+
+            <% @channels.each_value do |label| %>
+              <th scope="col" class="text-center"><%= label %></th>
+            <% end %>
+          </tr>
+        </thead>
+
+        <tbody>
+          <% @kinds.each do |kind| %>
+            <tr>
+              <th scope="row" class="font-normal"><%= kind.label %></th>
+
+              <% @channels.each do |channel, label| %>
+                <td class="text-center">
+                  <%= hidden_field_tag "choices[#{kind.key}][#{channel}]", "0", id: nil %>
+
+                  <%= check_box_tag "choices[#{kind.key}][#{channel}]", "1", Current.user.notify?(kind.key, channel),
+                                    class: "input", id: "choice_#{kind.key}_#{channel}", aria: { label: "#{kind.label}: #{label}" } %>
+                </td>
+              <% end %>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <div class="card">
+    <header>
+      <h2>When</h2>
+    </header>
+
+    <section class="grid gap-4 sm:grid-cols-3">
+      <% hours = User::NotificationSettings::HOURS.map { [ format("%02d:00", it), it ] } %>
+
+      <div class="grid gap-2">
+        <%= form.label :digest_hour, "Daily summary at" %>
+        <%= form.select :digest_hour, hours, { selected: Current.user.digest_hour }, class: "select" %>
+      </div>
+
+      <div class="grid gap-2">
+        <%= form.label :quiet_start_hour, "Quiet from" %>
+        <%= form.select :quiet_start_hour, hours, { selected: Current.user.quiet_start_hour }, class: "select" %>
+      </div>
+
+      <div class="grid gap-2">
+        <%= form.label :quiet_end_hour, "Quiet until" %>
+        <%= form.select :quiet_end_hour, hours, { selected: Current.user.quiet_end_hour }, class: "select" %>
+      </div>
+
+      <p class="vv-caption sm:col-span-3">
+        Push waits until quiet hours end. The same hour for both means no quiet
+        hours.
+      </p>
+    </section>
+  </div>
+
+  <div><%= form.submit "Save", class: "btn" %></div>
+<% end %>
+
+<% if @channels.key?("push") %>
+  <div
+    class="card max-w-2xl"
+    id="push"
+    data-controller="push"
+    data-push-key-value="<%= PushSubscription.public_key %>"
+    data-push-url-value="<%= settings_push_subscriptions_path %>"
+  >
+    <header>
+      <h2>Push on this device</h2>
+      <p>On iPhone and iPad, add VIVUM Plants to your home screen first.</p>
+    </header>
+
+    <section class="grid gap-3">
+      <p class="vv-caption" data-push-target="status" role="status"></p>
+
+      <div>
+        <button
+          type="button"
+          class="btn-outline"
+          data-push-target="button"
+          data-action="push#subscribe"
+          hidden
+        >
+          Turn on push here
+        </button>
+      </div>
+
+      <% if @subscriptions.any? %>
+        <ul class="grid gap-2" id="push-subscriptions">
+          <% @subscriptions.each do |subscription| %>
+            <li class="flex items-center justify-between gap-3">
+              <span><%= subscription.device_label %> · added <%= l subscription.created_at.to_date, format: :long %></span>
+              <%= button_to "Turn off", settings_push_subscription_path(subscription), method: :delete, class: "btn-sm-outline" %>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+    </section>
+  </div>
+<% end %>

@@ -1,0 +1,36 @@
+<p>Here's your day on VIVUM Plants.</p>
+
+<% if @digest.care_tasks.any? %>
+  <h2>
+    Care due<%= " (#{@digest.overdue} overdue)" if @digest.overdue.positive? %>
+  </h2>
+
+  <ul>
+    <% @digest.care_tasks.each do |task| %>
+      <li>
+        <%= care_task_title(task) %>:
+        <%= subject_name(task.subject) %><%= " (overdue)" if task.due_on < @digest.date %>
+      </li>
+    <% end %>
+  </ul>
+
+  <p><%= link_to "Open Today", root_url %></p>
+<% end %>
+
+<% if @digest.notifications.any? %>
+  <h2>Updates</h2>
+
+  <ul>
+    <% @digest.notifications.each do |notification| %>
+      <li>
+        <%= link_to notification.title, notification_url(notification) %>.
+        <%= notification.body %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>
+
+<p>
+  <%= link_to "Stop these emails", @unsubscribe_url %> ·
+  <%= link_to "Choose what you get", settings_notifications_url %>
+</p>

@@ -143,6 +143,11 @@ The first version of VIVUM Plants, for our pilot collectors and sellers.
   plant on their order.
 - See what everyone is waiting for on the Wanted List, grouped by plant and by cutting,
   rooted cutting, plant or tissue culture, and offer one plant to several buyers at once.
+- Notifications tell you what needs you: one daily summary of care due, and for your
+  business, new requests, accepted offers, orders paid in full and holds about to end. Get
+  them in the app, in a short daily email, or as push on your phone once you've added VIVUM
+  Plants to your home screen. Choose what you get, when the email comes, and your quiet
+  hours in Settings → Notifications.
 - Move a plant from your own collection into your business's stock, and back again while
   nothing is held. Its history stays with the plant.
 - Find short guides under Help, search them, or use the Help link beside a page's heading.

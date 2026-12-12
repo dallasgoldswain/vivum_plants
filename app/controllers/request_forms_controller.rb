@@ -26,6 +26,7 @@ class RequestFormsController < ApplicationController
     errors.concat(buyer.errors.full_messages) if buyer && buyer.errors.any?
 
     if errors.empty? && save(buyer)
+      notify_team
       redirect_to request_form_path(params[:token]), flash: { request_sent: true }
     else
       @errors = errors + @plant_request.errors.full_messages
@@ -54,6 +55,11 @@ class RequestFormsController < ApplicationController
       buyer = @seller.buyers.active.find_by(phone: phone) || @seller.buyers.new(name: @name, phone: phone)
       buyer.validate if buyer.new_record?
       buyer
+    end
+
+    def notify_team
+      Notification::Dispatch.call("request_received", recipients: Notification::Dispatch.seller_team(@seller), seller: @seller, record: @plant_request, key: "request_received:#{@plant_request.id}",
+                                                      title: "New request: #{@plant_request.plant_name}", body: "From #{@plant_request.buyer.name}, through your request form.", path: sell_plant_request_path(@plant_request))
     end
 
     def save(buyer)

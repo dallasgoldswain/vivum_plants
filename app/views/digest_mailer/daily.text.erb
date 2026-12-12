@@ -1,0 +1,21 @@
+Here's your day on VIVUM Plants.
+<% if @digest.care_tasks.any? %>
+
+Care due<%= " (#{@digest.overdue} overdue)" if @digest.overdue.positive? %>:
+<% @digest.care_tasks.each do |task| %>
+- <%= care_task_title(task) %>: <%= subject_name(task.subject) %><%= " (overdue)" if task.due_on < @digest.date %>
+<% end %>
+
+Open Today: <%= root_url %>
+<% end %>
+<% if @digest.notifications.any? %>
+
+Updates:
+<% @digest.notifications.each do |notification| %>
+- <%= notification.title %>. <%= notification.body %>
+  <%= notification_url(notification) %>
+<% end %>
+<% end %>
+
+Stop these emails: <%= @unsubscribe_url %>
+Choose what you get in Settings → Notifications: <%= settings_notifications_url %>

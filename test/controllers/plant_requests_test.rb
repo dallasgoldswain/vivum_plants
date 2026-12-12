@@ -2,7 +2,7 @@ require "test_helper"
 
 class PlantRequestsTest < ActionDispatch::IntegrationTest
   FLAGS = %w[ seller.workspace seller.members seller.stock seller.reservations seller.buyers seller.orders buyer.order_link stock.form
-              requests.manual requests.form requests.matching requests.offers requests.wanted_list help.manual help.contextual ].freeze
+              requests.manual requests.form requests.matching requests.offers requests.wanted_list help.manual help.contextual notifications.in_app ].freeze
 
   setup do
     FLAGS.each { Flipper.enable(it) }
@@ -37,6 +37,8 @@ class PlantRequestsTest < ActionDispatch::IntegrationTest
     assert_no_match "0831234567", response.body
     post accept_plant_offer_path(offer.token)
     order = offer.reload.order
+    assert_equal [ "Offer accepted: #{@item.label}" ], users(:owner).notifications.map(&:title), "the team hears about it (D294)"
+    assert_equal 0, users(:packer).notifications.count
     assert_redirected_to buyer_order_path(order.links.active.sole.token)
     assert order.lines.sole.held?
     assert request.reload.fulfilled?
@@ -55,6 +57,7 @@ class PlantRequestsTest < ActionDispatch::IntegrationTest
     assert_redirected_to request_form_path(token)
     assert_equal [ @buyer, "form", "cutting" ], [ @seller.plant_requests.last.buyer, @seller.plant_requests.last.source, @seller.plant_requests.last.form ]
     assert @buyer.reload.consent?("whatsapp_messages")
+    assert_equal "New request: Hoya", users(:manager).notifications.sole.title
 
     assert_difference -> { @seller.buyers.count } => 1, -> { @seller.plant_requests.count } => 1 do
       post request_form_path(token), params: { name: "Lee New", phone: "0821112222", consent: "1", plant_request: { plant_name: "Monstera", quantity: 1 } }

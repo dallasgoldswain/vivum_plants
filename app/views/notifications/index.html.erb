@@ -1,0 +1,51 @@
+<% content_for :title, "Notifications · VIVUM Plants" %>
+
+<div class="flex flex-wrap items-start justify-between gap-3">
+  <div>
+    <h1 class="vv-h2">Notifications</h1>
+
+    <p class="vv-caption mt-1">
+      The last 90 days. Today is always the full list of care due.
+    </p>
+  </div>
+
+  <div class="flex items-center gap-2">
+    <%= help_link "notifications" %>
+    <%= link_to "Settings", settings_notifications_path, class: "btn-outline" %>
+
+    <% if @notifications.any?(&:unread?) %>
+      <%= button_to "Mark all read", read_all_notifications_path, class: "btn-outline" %>
+    <% end %>
+  </div>
+</div>
+
+<% if @notifications.any? %>
+  <ul class="card divide-y divide-border p-0" id="notifications">
+    <% @notifications.each do |notification| %>
+      <li id="<%= dom_id(notification) %>">
+        <%= link_to notification_path(notification), class: "flex min-h-11 items-start gap-3 px-4 py-3" do %>
+          <% if notification.unread? %>
+            <span class="vv-dot mt-2"><span class="sr-only">(unread)</span></span>
+          <% else %>
+            <span class="w-2"></span>
+          <% end %>
+
+          <span class="grid gap-0.5">
+            <span class="<%= notification.unread? ? "font-semibold" : "font-medium" %>"><%= notification.title %></span>
+            <span class="vv-caption"><%= notification.body %></span>
+            <span class="vv-caption"><%= time_ago_in_words(notification.created_at) %> ago</span>
+          </span>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <div class="card">
+    <section>
+      <p>
+        Nothing yet. Care due today and updates from your business will show
+        here.
+      </p>
+    </section>
+  </div>
+<% end %>

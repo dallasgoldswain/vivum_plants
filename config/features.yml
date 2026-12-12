@@ -57,8 +57,9 @@ substrate.scaling: { domain: care, state: core, implemented: true, depends_on: [
 
 # --- Notifications ---
 notifications.native_push: { domain: notifications, state: core, description: "APNs and FCM push via the native apps" }
-notifications.web_push: { domain: notifications, state: core, depends_on: [client.pwa], description: "Browser push for the PWA" }
-notifications.email_digest: { domain: notifications, state: core, depends_on: [care.reminders], description: "Daily email digest of due tasks (NT04)" }
+notifications.in_app: { domain: notifications, state: core, implemented: true, description: "In-app notifications, the bell and settings (D299)" }
+notifications.web_push: { domain: notifications, state: core, implemented: true, depends_on: [notifications.in_app, client.pwa], description: "Browser push for the PWA (D297)" }
+notifications.email_digest: { domain: notifications, state: core, implemented: true, depends_on: [notifications.in_app], description: "Daily email digest of due tasks and updates (NT04, D296)" }
 notifications.whatsapp: { domain: notifications, state: pilot, depends_on: [privacy.consents, whatsapp.outbound], description: "WhatsApp template reminders (NT03)", off: "Queued template sends stop before delivery" }
 
 # --- AI ---

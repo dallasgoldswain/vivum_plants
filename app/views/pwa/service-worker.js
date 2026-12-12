@@ -53,3 +53,23 @@ async function networkFirst(request) {
 const OFFLINE_PAGE = `<!doctype html><html lang="en-ZA"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Offline · VIVUM Plants</title><body style="font-family:system-ui,sans-serif;padding:2rem;background:#F5F3EE;color:#2B2B2A">
 <h1>You're offline</h1><p>This page hasn't been saved on this device yet. Pages you've opened in your collection are available offline.</p></body></html>`
+
+// Web push (D297): show what VIVUM sent, and open its page when tapped (NT02).
+self.addEventListener("push", (event) => {
+  const data = event.data ? event.data.json() : {}
+  event.waitUntil(self.registration.showNotification(data.title || "VIVUM Plants", {
+    body: data.body || "", icon: "/icon.png", badge: "/icon.png", data: { path: data.path || "/notifications" }
+  }))
+})
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close()
+  const path = event.notification.data?.path || "/notifications"
+  const url = new URL(path.startsWith("/") && !path.startsWith("//") ? path : "/notifications", self.location.origin).href
+  event.waitUntil((async () => {
+    for (const client of await self.clients.matchAll({ type: "window", includeUncontrolled: true })) {
+      if (client.url.startsWith(self.location.origin) && "navigate" in client) return client.focus().then(() => client.navigate(url))
+    }
+    return self.clients.openWindow(url)
+  })())
+})

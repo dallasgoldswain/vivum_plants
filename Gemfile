@@ -53,6 +53,8 @@ gem "resend"
 
 # In-app notifications and delivery (email, push) [https://github.com/excid3/noticed]
 gem "noticed"
+# Browser push with VAPID, sent by VIVUM itself (D297) [https://github.com/pushpad/web-push]
+gem "web-push"
 
 # Platform operator management area at /madmin [https://github.com/excid3/madmin]
 gem "madmin"

@@ -436,6 +436,26 @@ Unreleased. Reference PRD requirement or decision IDs (e.g. SO02, D35) where the
   export and deletion include requests. The `requests.*` flags are implemented, plus a new
   `stock.form` flag; Brakeman's `link_to` warning on the `wa.me` offer link is ignored with a
   note. Help topics `plant-requests` and `wanted-list`.
+- Notifications (B34, D293–D300): `Notification::Dispatch` creates one Noticed
+  `VivumNotifier` event per occurrence, claims a `NotificationDelivery` per user, channel
+  and key (unique, so retries and repeat runs send nothing more), audits
+  `notification.created`, and queues `WebPushJob` for users who want push, held until their
+  quiet hours end. Seller notifications (request from the form, offer accepted, order paid in
+  full, holds ending within 24 hours via the hourly `HoldsExpiringJob`) go to owners and
+  managers only. `NotificationDigestJob` runs every 15 minutes and, at each user's digest
+  hour in their timezone, adds the in-app care summary and sends `DigestMailer.daily` (due
+  and overdue tasks by plant and task name, unread seller notifications, no notes; skipped
+  when empty) with a `List-Unsubscribe` one-click link (`/digest/unsubscribe/:token`,
+  `generates_token_for` bound to the email address). Users gain `notification_preferences`
+  (only switched-off choices stored), `digest_hour`, `quiet_start_hour` and
+  `quiet_end_hour`; Settings → Notifications edits them. `PushSubscription` stores each
+  browser's endpoint and keys; web push is sent with VAPID keys from the `web_push`
+  credentials (`web-push` gem) and a subscription the browser reports gone is removed. The
+  service worker shows pushes and opens their page. Notifications and deliveries are purged
+  after 90 days. New `notifications.in_app` flag; `notifications.email_digest` and
+  `notifications.web_push` (which also needs `client.pwa`) are implemented. Account export
+  includes notification settings, push devices and notifications. Help topic
+  `notifications`.
 - Git `pre-push` hook (`.githooks/pre-push`, installed by `bin/setup`) running Brakeman,
   bundler-audit with `--update`, and importmap audit before each push.
 - Docs: PRD v1.3 and the decision log (D01–D44).

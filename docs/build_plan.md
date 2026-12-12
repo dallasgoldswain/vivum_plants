@@ -72,7 +72,7 @@ pilot readiness. Batches marked "After pilot" wait for feedback from real seller
 
 | ID | Feature | PRD | Depends on | Status |
 |---|---|---|---|---|
-| B34 | Notifications: in-app, email digest, web push | NT01, NT02, NT04, D293–D300 | B14, B28 | Discussed |
+| B34 | Notifications: in-app, email digest, web push | NT01, NT02, NT04, D293–D300 | B14, B28 | Done |
 | B35 | PWA install and offline care logging | OF02, D249 | B13 | Planned (PWA install in pilot; offline care logging after pilot) |
 | B36 | Hotwire Native iOS and Android apps, native push | OF01, D12, D27 | B34 | After pilot (D248) |
 
@@ -1471,7 +1471,7 @@ tokens are made the first time the Requests page shows the link. Buyer merge mov
 export lists them, and deletion removes them. Help topics `plant-requests` and `wanted-list`
 reviewed.
 
-### B34 Notifications — discussed 2026-12-12
+### B34 Notifications — discussed and built 2026-12-12
 
 **Scope**
 - **Channels (D293):** in-app, daily email digest, web push (live once B35 makes the app
@@ -1503,3 +1503,19 @@ reviewed.
 - Push during quiet hours is held until they end.
 - The digest has no private notes and its unsubscribe link works without signing in.
 - Host/packers get no seller notifications.
+
+**Built notes:** `Notification::Dispatch` is the only way in: it checks
+`notifications.in_app` per recipient, claims an `in_app` delivery per user and key, creates
+one `VivumNotifier` event, audits once, and claims a `push` delivery held until quiet hours
+end; `NotificationDelivery.release_held!` (every 5 minutes) queues held pushes, and
+`WebPushJob` sends to every browser and marks the delivery sent or skipped. Only
+switched-off choices are stored, so new types are on by default. An in-app type switched
+off is still recorded but hidden from the list and count, so the digest and push choices
+stay separate. The care summary and the digest are claimed by local date, so the job can
+run every 15 minutes. Seller notifications go to owners and managers of the seller; host/
+packers get none. "Order paid in full" fires when the payment state first becomes paid or
+overpaid. The unsubscribe token is bound to the email address and turns email off for every
+type. Opening a notification only follows paths inside VIVUM. Web push stays off until
+`client.pwa` is implemented (B35); production needs `web_push.public_key`, `private_key` and
+`subject` in credentials (generate with `WebPush.generate_key`). Help topic `notifications`
+awaits review.

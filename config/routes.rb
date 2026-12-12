@@ -243,7 +243,16 @@ Rails.application.routes.draw do
     end
   end
 
+  # Notifications (NT01, D293–D300): the list, opening one, and the digest's unsubscribe link.
+  resources :notifications, only: %i[ index show ] do
+    post :read_all, on: :collection
+  end
+  get "digest/unsubscribe/:token", to: "digest_unsubscribes#show", as: :digest_unsubscribe
+  post "digest/unsubscribe/:token", to: "digest_unsubscribes#create"
+
   namespace :settings do
+    resource :notifications, only: %i[ show update ]
+    resources :push_subscriptions, only: %i[ create destroy ]
     resource :privacy, only: :show, controller: "privacy"
     resources :consents, only: :update, param: :purpose
     resources :privacy_requests, only: :create

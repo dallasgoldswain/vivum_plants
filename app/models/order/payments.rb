@@ -75,6 +75,7 @@ module Order::Payments
     end
 
     def refresh_payment_state!(member)
+      was_paid = fully_paid?
       paid = paid_cents
       due = due_cents
       state = if paid <= 0 && due.positive? then "unpaid"
@@ -84,11 +85,19 @@ module Order::Payments
       end
       update!(payment_state: state)
       pin_holds!
+      notify_paid if fully_paid? && !was_paid
       return unless %w[ paid overpaid ].include?(state) && active_lines.any? && !receipted?
 
       OrderDocument.issue_receipt!(self, member: member)
       association(:receipt).reset
       documents.reset
+    end
+
+    # Owners and managers hear once that an order is paid in full (D294).
+    def notify_paid
+      Notification::Dispatch.call("order_paid", recipients: Notification::Dispatch.seller_team(seller), seller: seller, record: self, key: "order_paid:#{id}",
+                                                title: "#{reference} paid in full", body: "#{buyer_name} has paid #{ActiveSupport::NumberHelper.number_to_currency(paid_cents / 100.0, unit: 'R', delimiter: ' ', format: '%u%n')}.",
+                                                path: Rails.application.routes.url_helpers.sell_order_path(self))
     end
 
     def pin_holds!

@@ -86,6 +86,8 @@ module User::Deletable
       sessions.destroy_all
       otp_backup_codes.delete_all
       notifications.destroy_all
+      push_subscriptions.delete_all
+      notification_deliveries.delete_all
       memberships.destroy_all
       referral_codes.destroy_all
       referrals.destroy_all

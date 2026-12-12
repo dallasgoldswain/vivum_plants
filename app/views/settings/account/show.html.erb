@@ -29,6 +29,19 @@
   </section>
 </div>
 
+<% if capability?("notifications.in_app") %>
+  <div class="card">
+    <header>
+      <h2>Notifications</h2>
+      <p>What you hear about, by email and push, and when.</p>
+    </header>
+
+    <section>
+      <%= link_to "Notification settings", settings_notifications_path, class: "btn-outline" %>
+    </section>
+  </div>
+<% end %>
+
 <% if capability?("care.guidance_settings") %>
   <div class="card">
     <header>

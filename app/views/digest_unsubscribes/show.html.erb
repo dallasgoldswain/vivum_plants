@@ -1,0 +1,28 @@
+<% content_for :title, "Email digest · VIVUM Plants" %>
+
+<div>
+  <p class="vv-kicker mb-2">Email digest</p>
+
+  <h1 class="vv-h2">
+    <%= @done ? "You're unsubscribed" : "Stop the daily email?" %>
+  </h1>
+</div>
+
+<div class="card" id="digest-unsubscribe">
+  <section class="grid gap-4">
+    <% if @done %>
+      <p>
+        We won't send the daily digest to <%= @user.email_address %> any more.
+        Notifications in the app carry on. You can turn the email back on in
+        Settings → Notifications.
+      </p>
+    <% else %>
+      <p>
+        This turns off the daily digest for <%= @user.email_address %>.
+        Notifications in the app carry on.
+      </p>
+
+      <%= button_to "Stop the daily email", digest_unsubscribe_path(params[:token]), class: "btn", data: { turbo: false } %>
+    <% end %>
+  </section>
+</div>

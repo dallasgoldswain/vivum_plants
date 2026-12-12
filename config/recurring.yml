@@ -28,6 +28,18 @@ development:
   close_expired_plant_requests:
     command: "PlantRequest.close_expired!"
     schedule: every day at 2:30am
+  notification_digest:
+    class: NotificationDigestJob
+    schedule: every 15 minutes
+  holds_expiring:
+    class: HoldsExpiringJob
+    schedule: every hour at minute 5
+  release_held_pushes:
+    command: "NotificationDelivery.release_held!"
+    schedule: every 5 minutes
+  purge_old_notifications:
+    command: "Notification::Retention.purge!"
+    schedule: every day at 2:45am
 
 production:
   expire_stock_imports:
@@ -48,6 +60,18 @@ production:
   close_expired_plant_requests:
     command: "PlantRequest.close_expired!"
     schedule: every day at 2:30am
+  notification_digest:
+    class: NotificationDigestJob
+    schedule: every 15 minutes
+  holds_expiring:
+    class: HoldsExpiringJob
+    schedule: every hour at minute 5
+  release_held_pushes:
+    command: "NotificationDelivery.release_held!"
+    schedule: every 5 minutes
+  purge_old_notifications:
+    command: "Notification::Retention.purge!"
+    schedule: every day at 2:45am
   clear_solid_queue_finished_jobs:
     command: "SolidQueue::Job.clear_finished_in_batches(sleep_between_batches: 0.3)"
     schedule: every hour at minute 12

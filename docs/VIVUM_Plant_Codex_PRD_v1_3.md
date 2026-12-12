@@ -696,7 +696,7 @@ Business records, not a database design. Stable IDs, ownership, created/modified
 | Clients | client.pwa, client.offline_queue, client.ios, client.android | Core |
 | Collector | collection.plants, collection.search, collection.media, collection.acquisition, collection.environments, collection.measurements, collection.tissue_culture | Core |
 | Care and library | care.logs, care.shared_maintenance, care.reminders, care.library_guidance, care.ai_guidance, library.profiles, substrate.ingredients, substrate.recipes, substrate.scaling | Core; AI Pilot |
-| Notifications | notifications.native_push, notifications.web_push, notifications.email_digest, notifications.whatsapp | Push and email Core; WhatsApp Pilot |
+| Notifications | notifications.in_app, notifications.native_push, notifications.web_push, notifications.email_digest, notifications.whatsapp | Push and email Core; WhatsApp Pilot |
 | AI | ai.care_suggestions, ai.dm_extraction, ai.request_extraction, ai.account_stop | Pilot (stop always available) |
 | Seller business | seller.workspace, seller.members, seller.invites, seller.profile, seller.logo, seller.social_links, seller.paid_branding | Core; paid branding Pilot |
 | Seller foundation | seller.stock, seller.listings, seller.sale_cards, seller.csv_import, seller.orders, seller.reservations, seller.receipts, seller.vat_invoices, seller.buyers, seller.closeout, seller.packing, stock.form | Core |
@@ -848,7 +848,7 @@ O1, O3, O4, O5 (ownership), O7, O9, O10 and O11 were resolved by D21–D31. Rema
 | O2 | WhatsApp access route (Cloud API direct vs BSP) and platform reminder number | WhatsApp live flags | Pilot test with a +27 number (D22) |
 | O5 | Final retention periods and sub-processor list | Production launch | Attorney review (D26) |
 | O6 | Yoco third-party and shared-domain approval | payments.yoco live | Provider approval |
-| O8 | Push provider (email is Resend, D39) | Notifications build | Engineering choice at build (D28) |
+| O8 | Push provider (email is Resend, D39) | Notifications build | Web push: self-hosted VAPID (D297); native push chosen in B36 |
 | O12 | Exact Pilot/Comp end dates and conversion offer for pilot sellers | End of pilot | Founder |
 | O13 | Proposed values still to confirm: subscription grace period (7 days), DSR response time (30 days), address redaction (12 months), raw payload retention (90 days), photo max size (2560 px) | Production launch | Founder + attorney |
 | O14 | Operator audit log (PR08): built (B04, D49–D52); retention to confirm with the attorney (O13) | Production launch | Founder + attorney |
