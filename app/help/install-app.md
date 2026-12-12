@@ -6,6 +6,8 @@ audience: everyone
 capabilities: [client.pwa]
 prerequisites: []
 keywords: [install, app, home screen, add to home screen, iphone, android, pwa, shortcut, update]
+reviewed: 2026-12-12
+reviewed_digest: ebe176c9ca0035cd44500ac7110f7791cf59731bf58579640a9ef508c44434c2
 ---
 
 You can add VIVUM Plants to your phone or computer. It then opens full screen

@@ -1564,4 +1564,4 @@ Safari and Firefox see nothing. The push card shows once in standalone mode whil
 permission is undecided and only when `notifications.web_push` and the VAPID keys are
 present. Production must enable `client.pwa` and `client.offline_queue` (core, so
 `Capabilities.sync!` turns them on in development only), or offline reading and queues stay
-off. Help topic `install-app` awaits review.
+off. Help topic `install-app` reviewed.
