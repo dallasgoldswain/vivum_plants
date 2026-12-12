@@ -148,6 +148,9 @@ The first version of VIVUM Plants, for our pilot collectors and sellers.
   them in the app, in a short daily email, or as push on your phone once you've added VIVUM
   Plants to your home screen. Choose what you get, when the email comes, and your quiet
   hours in Settings → Notifications.
+- Add VIVUM Plants to your phone's home screen, or install it on your computer. It opens
+  full screen like an app, with shortcuts to Sell, Collection and Notifications, and tells
+  you when there's a new version.
 - Move a plant from your own collection into your business's stock, and back again while
   nothing is held. Its history stays with the plant.
 - Find short guides under Help, search them, or use the Help link beside a page's heading.

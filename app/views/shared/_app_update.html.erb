@@ -1,0 +1,9 @@
+<%# Shown by lib/app_updates.js when a new version of the app is waiting (D306). %>
+<% if capability?("client.pwa") %>
+  <div class="alert" id="app-update" role="status" hidden>
+    <section class="flex flex-wrap items-center justify-between gap-3">
+      <span>A new version of VIVUM Plants is ready.</span>
+      <button type="button" class="btn-sm-outline">Refresh</button>
+    </section>
+  </div>
+<% end %>

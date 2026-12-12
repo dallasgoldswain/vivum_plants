@@ -73,7 +73,7 @@ pilot readiness. Batches marked "After pilot" wait for feedback from real seller
 | ID | Feature | PRD | Depends on | Status |
 |---|---|---|---|---|
 | B34 | Notifications: in-app, email digest, web push | NT01, NT02, NT04, D293–D300 | B14, B28 | Done |
-| B35 | PWA install and offline care logging | OF02, D249, D301–D308 | B13, B34 | Discussed (PWA install in pilot; new offline care logging after pilot) |
+| B35 | PWA install and offline care logging | OF02, D249, D301–D308 | B13, B34 | Done (PWA install; new offline care logging after pilot) |
 | B36 | Hotwire Native iOS and Android apps, native push | OF01, D12, D27 | B34 | After pilot (D248) |
 
 ## Phase 5 — Connected flows (each behind a pilot flag)
@@ -1520,7 +1520,7 @@ type. Opening a notification only follows paths inside VIVUM. Web push stays off
 `subject` in credentials (generate with `WebPush.generate_key`). Help topic `notifications`
 reviewed.
 
-### B35 PWA install — discussed 2026-12-12
+### B35 PWA install — discussed and built 2026-12-12
 
 **Scope**
 - **Install (D301, D304):** a real manifest (VIVUM Plants / VIVUM, forest green and cream,
@@ -1551,3 +1551,17 @@ native apps (B36).
 - With `client.offline_queue` off, nothing is cached and forms post online, while queued
   entries still sync.
 - With `client.pwa` off, there's no manifest link, no cards and no push.
+
+**Built notes:** Icons are rendered from `icon.svg` onto forest green (sage glyph): 192,
+512, a maskable 512 with the glyph inside the safe zone, and a 180 Apple touch icon. The
+manifest is static; the layout links it only while `client.pwa` is on. The service worker
+reads `?offline=off` from its own URL, so turning `client.offline_queue` on or off reaches
+devices as a normal worker update through the refresh banner. The worker now waits for a
+`skip-waiting` message instead of taking over at install; the first install still takes
+over at once and doesn't reload. The install card only appears where it can do something:
+after `beforeinstallprompt` (captured early in `lib/app_updates`) or on iOS Safari; desktop
+Safari and Firefox see nothing. The push card shows once in standalone mode while
+permission is undecided and only when `notifications.web_push` and the VAPID keys are
+present. Production must enable `client.pwa` and `client.offline_queue` (core, so
+`Capabilities.sync!` turns them on in development only), or offline reading and queues stay
+off. Help topic `install-app` awaits review.

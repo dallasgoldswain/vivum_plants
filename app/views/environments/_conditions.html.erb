@@ -6,7 +6,11 @@
 <div class="card" id="conditions">
   <header>
     <h2>Conditions</h2>
-    <p>Fill in what you measured; leave the rest blank. Works offline.</p>
+
+    <p>
+      Fill in what you measured; leave the rest blank.
+      <%= "Works offline." if capability?("client.offline_queue") %>
+    </p>
   </header>
 
   <% if latest_values.any? %>

@@ -1,0 +1,91 @@
+<%#
+  The install card (D302) and, inside the installed app, the one-time push card (D305).
+  Hidden until the install_card controller decides one applies on this device.
+%>
+
+<% if capability?("client.pwa") %>
+  <% push = capability?("notifications.web_push") && PushSubscription.public_key.present? %>
+  <div
+    id="install-card"
+    hidden
+    data-controller="install-card"
+    data-install-card-push-key-value="<%= PushSubscription.public_key if push %>"
+    data-install-card-push-url-value="<%= settings_push_subscriptions_path if push %>"
+  >
+    <div class="card max-w-2xl" data-install-card-target="install" hidden>
+      <header>
+        <h2>Add VIVUM Plants to your home screen</h2>
+
+        <p>
+          It opens like an app, full screen, and can send you notifications.
+        </p>
+      </header>
+
+      <section class="grid gap-3">
+        <div data-install-card-target="installButton" hidden>
+          <button type="button" class="btn" data-action="install-card#install">Install the app</button>
+        </div>
+
+        <ol
+          class="list-decimal grid gap-1 pl-5"
+          data-install-card-target="ios"
+          hidden
+        >
+          <li>Tap the Share button in Safari.</li>
+
+          <li>
+            Choose <strong>Add to Home Screen</strong>, then
+            <strong>Add</strong>.
+          </li>
+
+          <li>Open VIVUM Plants from your home screen.</li>
+        </ol>
+
+        <div>
+          <button
+            type="button"
+            class="btn-sm-ghost"
+            data-action="install-card#dismiss"
+          >
+            Not now
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <% if push %>
+      <div class="card max-w-2xl" data-install-card-target="push" hidden>
+        <header>
+          <h2>Turn on notifications?</h2>
+
+          <p>
+            Get care reminders and business updates on this device. You choose
+            which in Settings → Notifications.
+          </p>
+        </header>
+
+        <section class="grid gap-3">
+          <p class="vv-caption" data-install-card-target="status" role="status"></p>
+
+          <div class="flex flex-wrap gap-2">
+            <button
+              type="button"
+              class="btn"
+              data-action="install-card#turnOnPush"
+            >
+              Turn on notifications
+            </button>
+
+            <button
+              type="button"
+              class="btn-sm-ghost"
+              data-action="install-card#dismiss"
+            >
+              No thanks
+            </button>
+          </div>
+        </section>
+      </div>
+    <% end %>
+  </div>
+<% end %>

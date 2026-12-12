@@ -4,7 +4,7 @@ require "application_system_test_case"
 # waiting, and sent once when the connection returns. Run in headless Chrome (bin/ci).
 class OfflineTest < ApplicationSystemTestCase
   setup do
-    %w[ collection.plants collection.media collection.environments collection.measurements substrate.ingredients substrate.recipes substrate.scaling care.logs care.reminders care.shared_maintenance ].each { Flipper.enable(it) }
+    %w[ collection.plants collection.media collection.environments collection.measurements substrate.ingredients substrate.recipes substrate.scaling care.logs care.reminders care.shared_maintenance client.pwa client.offline_queue ].each { Flipper.enable(it) }
     users(:collector).update!(whats_new_seen_at: Time.current)
   end
 
@@ -177,7 +177,7 @@ class OfflineTest < ApplicationSystemTestCase
     assert_text "Add a plant"
 
     cached = page.evaluate_async_script(<<~JS)
-      caches.open("vivum-pages-v1").then((cache) => cache.keys()).then((requests) => arguments[0](requests.map((r) => new URL(r.url).pathname)))
+      caches.open("vivum-pages-v2").then((cache) => cache.keys()).then((requests) => arguments[0](requests.map((r) => new URL(r.url).pathname)))
     JS
     assert_includes cached, "/plants"
     assert_includes cached, "/plants/#{plants(:anubias).id}"
@@ -189,7 +189,32 @@ class OfflineTest < ApplicationSystemTestCase
     click_on "Sign out", match: :first
     assert_text "Sign in"
     sleep 0.5
-    assert_not page.evaluate_async_script("caches.has('vivum-pages-v1').then(arguments[0])")
+    assert_not page.evaluate_async_script("caches.has('vivum-pages-v2').then(arguments[0])")
+  end
+
+  test "with offline switched off nothing is cached and a form without a connection isn't queued (D307)" do
+    Flipper.disable("client.offline_queue")
+    sign_in
+
+    visit plants_path
+    page.evaluate_async_script("navigator.serviceWorker.ready.then(() => arguments[0](true))")
+    # A worker left over with offline on hands over through the update banner (D306).
+    if page.has_css?("#app-update", wait: 2)
+      click_on "Refresh"
+      assert_no_css "#app-update"
+    end
+    assert page.evaluate_async_script("navigator.serviceWorker.ready.then((r) => arguments[0](r.active.scriptURL.endsWith('offline=off')))")
+    visit plants_path
+    visit plant_path(plants(:anubias))
+    assert_not page.evaluate_async_script("caches.has('vivum-pages-v2').then(arguments[0])")
+    assert_no_text "Works offline"
+
+    page.driver.browser.network_conditions = { offline: true, latency: 0, throughput: 0 }
+    fill_in "Note", with: "Offline note"
+    click_on "Save observation"
+    assert_text "You're offline. Try again when you're back online."
+    assert_no_text "Saved on this device"
+    assert_equal "Offline note", find_field("Note").value, "what was typed is kept"
   end
 
   test "scaling a recipe works offline" do

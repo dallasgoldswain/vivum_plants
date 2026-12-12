@@ -29,8 +29,8 @@ privacy.dsr: { domain: privacy, state: core, implemented: true, description: "Da
 privacy.buyer_dsr: { domain: privacy, state: core, implemented: true, depends_on: [seller.buyers], description: "Seller tools to export and delete a buyer's data" }
 
 # --- Clients ---
-client.pwa: { domain: clients, state: core, description: "Installable PWA" }
-client.offline_queue: { domain: clients, state: core, depends_on: [client.pwa], description: "Offline cached reads and queued care logs (OF02)" }
+client.pwa: { domain: clients, state: core, implemented: true, description: "Installable app: manifest, install and push cards, update banner (D301–D308)" }
+client.offline_queue: { domain: clients, state: core, implemented: true, depends_on: [client.pwa], description: "Offline cached reads and queued care logs (OF02, D307)", off: "Pages stop being cached and forms post online; entries already queued still sync" }
 client.ios: { domain: clients, state: core, description: "Hotwire Native iOS app" }
 client.android: { domain: clients, state: core, description: "Hotwire Native Android app" }
 

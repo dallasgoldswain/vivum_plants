@@ -456,6 +456,21 @@ Unreleased. Reference PRD requirement or decision IDs (e.g. SO02, D35) where the
   `notifications.web_push` (which also needs `client.pwa`) are implemented. Account export
   includes notification settings, push devices and notifications. Help topic
   `notifications`.
+- Installable app (B35, D301–D308): a real web app manifest at `/manifest.json` (VIVUM
+  Plants / VIVUM, forest green and cream, standalone, start on Today, shortcuts to Sell,
+  Collection and Notifications) with 192, 512, maskable and Apple touch icons rendered from
+  `icon.svg` into `public/icons/`, linked only while `client.pwa` is on. `lib/app_updates`
+  registers the service worker as `/service-worker.js?offline=on|off` from the
+  `vivum-offline` meta tag; with `client.offline_queue` off the worker caches nothing and
+  clears its caches, and `offline_form_controller` says the device is offline instead of
+  queueing, while already-queued entries still sync. New versions no longer `skipWaiting` on
+  install: a "new version is ready" banner (`#app-update`) hands over on Refresh, and pages
+  without it hand over at once. The install card (`install_card_controller`, on Today and the
+  Sell home) uses the browser's `beforeinstallprompt`, shows Add to Home Screen steps on iOS,
+  hides for 30 days on Not now, and inside the installed app becomes a one-time push card;
+  push subscribing moved to `lib/push.js`. Cache names move to v2. `client.pwa` and
+  `client.offline_queue` are implemented. Help topic `install-app`; `working-offline` now
+  also needs `client.offline_queue`.
 - Git `pre-push` hook (`.githooks/pre-push`, installed by `bin/setup`) running Brakeman,
   bundler-audit with `--update`, and importmap audit before each push.
 - Docs: PRD v1.3 and the decision log (D01–D44).

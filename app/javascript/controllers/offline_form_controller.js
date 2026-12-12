@@ -6,7 +6,8 @@ import { queue, send } from "lib/offline_queue"
 // carries an idempotency key (the `key` target) so a resend never saves twice. `content`
 // targets are what the entry says; with an `emptyMessage`, at least one must be filled in
 // or a file chosen. `label` heads the queued summary ("Watered"); `afterSave` is where to
-// go once it's sent (this page by default).
+// go once it's sent (this page by default). With client.offline_queue off (D307) nothing is
+// queued: without a connection the form says so and keeps what was typed.
 export default class extends Controller {
   static targets = ["key", "status", "submit", "content"]
   static values = { subject: String, emptyMessage: String, label: String, afterSave: String }
@@ -42,6 +43,8 @@ export default class extends Controller {
       window.Turbo.visit(next || window.location.pathname + window.location.hash, { action: next ? "advance" : "replace" })
     } else if (outcome.result === "rejected") {
       this.say(outcome.errors.join(" "))
+    } else if (document.querySelector("meta[name=vivum-offline]")?.content === "off") {
+      this.say("You're offline. Try again when you're back online.")
     } else {
       await queue.add(item)
       form.reset()

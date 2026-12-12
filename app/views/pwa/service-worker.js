@@ -1,16 +1,22 @@
 // Offline reading for the collection (OF02, D84, D94, D120). Today, collection, plant and
 // environment pages are fetched from the network first and fall back to the last copy; assets and photo
 // thumbnails are cached once. Nothing else is cached: no seller, payment, order or account pages.
-const VERSION = "v1"
+// The page registers this worker with ?offline=off when client.offline_queue is off (D307): then
+// nothing is cached and every cache is cleared, while push carries on.
+const VERSION = "v2"
 const PAGES = `vivum-pages-${VERSION}`
 const ASSETS = `vivum-assets-${VERSION}`
 const COLLECTION_PAGE = /^\/$|^\/(plants|environments|recipes|ingredients)(\/\d+)?\/?$/
+const OFFLINE = new URL(self.location.href).searchParams.get("offline") !== "off"
 
-self.addEventListener("install", () => self.skipWaiting())
+// A new version waits until the page asks it to take over (the update banner, D306).
+self.addEventListener("message", (event) => {
+  if (event.data === "skip-waiting") self.skipWaiting()
+})
 
 self.addEventListener("activate", (event) => {
   event.waitUntil((async () => {
-    const keep = [PAGES, ASSETS]
+    const keep = OFFLINE ? [PAGES, ASSETS] : []
     for (const key of await caches.keys()) if (!keep.includes(key)) await caches.delete(key)
     await self.clients.claim()
   })())
@@ -18,7 +24,7 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   const request = event.request
-  if (request.method !== "GET") return
+  if (!OFFLINE || request.method !== "GET") return
   const url = new URL(request.url)
   if (url.origin !== self.location.origin) return
 

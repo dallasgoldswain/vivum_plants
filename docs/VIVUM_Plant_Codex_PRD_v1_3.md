@@ -693,7 +693,7 @@ Business records, not a database design. Stable IDs, ownership, created/modified
 | Billing | billing.subscriptions, billing.comp_accounts | Comp Core; Paystack Pilot |
 | Account and access | account.profile, account.preferences, account.export, account.deletion, account.onboarding, help.manual, help.contextual | Core |
 | Privacy | privacy.consents, privacy.dsr, privacy.buyer_dsr | Core |
-| Clients | client.pwa, client.offline_queue, client.ios, client.android | Core |
+| Clients | client.pwa, client.offline_queue, client.ios, client.android | Core (pwa and offline_queue built in B35) |
 | Collector | collection.plants, collection.search, collection.media, collection.acquisition, collection.environments, collection.measurements, collection.tissue_culture | Core |
 | Care and library | care.logs, care.shared_maintenance, care.reminders, care.library_guidance, care.ai_guidance, library.profiles, substrate.ingredients, substrate.recipes, substrate.scaling | Core; AI Pilot |
 | Notifications | notifications.in_app, notifications.native_push, notifications.web_push, notifications.email_digest, notifications.whatsapp | Push and email Core; WhatsApp Pilot |

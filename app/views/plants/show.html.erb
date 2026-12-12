@@ -142,8 +142,10 @@
         <h2>Add an observation</h2>
 
         <p>
-          A note, photos or both. Works offline: it's sent when you're back
-          online.
+          A note, photos or both.
+          <% if capability?("client.offline_queue") %>
+            Works offline: it's sent when you're back online.
+          <% end %>
         </p>
       </header>
 

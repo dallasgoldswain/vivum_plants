@@ -13,7 +13,6 @@ class NotificationTest < ActiveSupport::TestCase
     @plant = plants(:monstera_one)
   end
 
-  teardown { Capabilities.reset! }
 
   test "the digest goes once a day at the digest hour, with no notes, and a care summary in the app" do
     due_on = Date.new(2026, 12, 12)
@@ -71,9 +70,6 @@ class NotificationTest < ActiveSupport::TestCase
   end
 
   test "push waits out quiet hours, sends once, and drops a subscription the browser says is gone" do
-    entries = YAML.safe_load_file(Rails.root.join("config/features.yml"))
-    entries["client.pwa"] = entries["client.pwa"].merge("implemented" => true)
-    Capabilities.registry = Capability::Registry.new(entries)
     %w[ client.pwa notifications.web_push ].each { Flipper.enable(it) }
     PushSubscription.vapid_keys = { public_key: "pub", private_key: "priv" }
     begin

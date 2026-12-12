@@ -6,7 +6,6 @@ class NotificationsTest < ActionDispatch::IntegrationTest
     @user = users(:collector)
   end
 
-  teardown { Capabilities.reset! }
 
   test "the bell counts unread, opening one marks it read and goes to its page, and Mark all read clears the rest" do
     first, = Notification::Dispatch.call("care_due", recipients: [ @user ], key: "care:1", title: "2 care tasks due today", body: "Open Today.", path: "/plants")
@@ -78,9 +77,6 @@ class NotificationsTest < ActionDispatch::IntegrationTest
     post settings_push_subscriptions_path, params: { endpoint: "https://push.example/1", keys: { p256dh: "k", auth: "a" } }, as: :json
     assert_response :not_found
 
-    entries = YAML.safe_load_file(Rails.root.join("config/features.yml"))
-    entries["client.pwa"] = entries["client.pwa"].merge("implemented" => true)
-    Capabilities.registry = Capability::Registry.new(entries)
     %w[ client.pwa notifications.web_push ].each { Flipper.enable(it) }
 
     post settings_push_subscriptions_path, params: { endpoint: "https://push.example/1", keys: { p256dh: "k", auth: "a" } }, as: :json

@@ -282,7 +282,8 @@ Rails.application.routes.draw do
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check
 
-  # Offline reading and queued observations (OF02, D84). The manifest waits for the PWA (client.pwa).
+  # The service worker (offline reading and queues, OF02, D84; push, D297) and the installable
+  # app's manifest (D301–D304). The layout links the manifest only while client.pwa is on.
   get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
-  # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
+  get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
 end

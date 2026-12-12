@@ -17,7 +17,17 @@
 
 <link rel="icon" href="/icon.png" type="image/png">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/icon.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+
+<%# The installable app (D301) and whether the service worker caches for offline use (D307). %>
+<% if capability?("client.pwa") %>
+  <link rel="manifest" href="<%= pwa_manifest_path(format: :json) %>">
+<% end %>
+
+<meta
+  name="vivum-offline"
+  content="<%= capability?("client.offline_queue") ? "on" : "off" %>"
+>
 
 <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
 <%= javascript_importmap_tags %>

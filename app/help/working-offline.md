@@ -3,7 +3,7 @@ id: working-offline
 title: Using your collection offline
 summary: Read pages you've opened and log observations and readings without a connection.
 audience: collector
-capabilities: [collection.plants]
+capabilities: [collection.plants, client.offline_queue]
 prerequisites: []
 keywords: [offline, no signal, no connection, sync, queued, waiting to send, airplane mode]
 reviewed: 2026-11-12
