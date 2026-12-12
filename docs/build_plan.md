@@ -51,7 +51,7 @@ pilot readiness. Batches marked "After pilot" wait for feedback from real seller
 | B31 | Care sheets, care packs, PDF, QR labels (seller-written templates until the library, B18, exists) | CP01, CP02, QR01 | B22 | After pilot (D248) |
 | B32 | Copy to collection from a care pack (after the collector domain) | CP03, BY04 | B31, B10 | After pilot (D248, D249) |
 | B33 | Plant Sitter | PS01, PS02 | B14 | After pilot (D249) |
-| B45 | WhatsApp message links (wa.me, pre-filled) | WA03 (lite), D245, D269–D276 | B30 | Discussed |
+| B45 | WhatsApp message links (wa.me, pre-filled) | WA03 (lite), D245, D269–D276 | B30 | Done |
 | B46 | Paste-to-claims from WhatsApp group comments | LS02, D246, D277–D284 | B25 | Done |
 
 ## Phase 3 — Collector domain
