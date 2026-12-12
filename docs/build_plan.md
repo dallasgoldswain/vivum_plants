@@ -45,7 +45,7 @@ pilot readiness. Batches marked "After pilot" wait for feedback from real seller
 | B25 | Live sale sessions, auctions, Quick Claim, backup bidder | LS01–LS04, D14, D209–D218 | B22 | Done |
 | B26 | Sale Closeout | SC01, SC02, D219–D228 | B25 | Done |
 | B27 | To ship list, order slips, pickup and manual tracking | PK01, PK02, SH (manual), D240–D244 | B22 | Done (re-scoped, D229–D238 superseded) |
-| B28 | Plant requests, offers and Wanted List | RQ01, RQ02, WL01 | B19, B21 | Planned |
+| B28 | Plant requests, offers and Wanted List | RQ01, RQ02, WL01, D285–D292 | B19, B21, B30, B45 | Discussed |
 | B29 | Seller business profile and standard branding | BR01, D250–D258 | B02 | Done |
 | B30 | Buyer links (order, tracking, receipt, EFT details) | WB01, D247, D259–D268 | B22, B23 | Done |
 | B31 | Care sheets, care packs, PDF, QR labels (seller-written templates until the library, B18, exists) | CP01, CP02, QR01 | B22 | After pilot (D248) |
@@ -1415,3 +1415,40 @@ and refusals work as for Quick Claim, and each is audited with `pasted: true`. T
 reference is `11 Dec 2026 10:02 · Sam` (seconds when the copy has them). The paste form
 turns off Turbo because the review page is a render, not a redirect. Help topic
 `paste-claims` reviewed.
+
+### B28 Plant requests, offers and Wanted List — discussed 2026-12-12
+
+**Scope**
+- **Requests (D285, D289):** owners and managers record a request for a buyer: plant name
+  or cultivar, form, quantity, budget (ZAR), town and province, contact preference and
+  source. A public request form per seller takes the same details with a name, WhatsApp
+  number and consent; the number matches or creates the buyer. Rate limited, honeypot.
+- **Form (D286):** optional form on stock items and requests: cutting (unrooted), rooted
+  cutting, plant, tissue culture.
+- **Matching (D287):** the request page suggests in-stock items by plant name or cultivar,
+  ranking same form, price within budget and enough units first. The seller picks.
+- **Offers (D288, D290):** price and expiry (48 hours by default) on one stock item, sent as
+  a WhatsApp message link to a buyer page with Accept. Accepting holds the stock as a
+  standard reservation and adds it to the buyer's unpaid order. Expired, withdrawn or
+  unavailable offers can't be accepted.
+- **Closing (D290):** open, offered, fulfilled, closed with a reason; open requests close
+  after 90 days unless extended. Requests never reserve stock.
+- **Wanted List (D291):** open and offered requests grouped by plant and form with count,
+  budget range and provinces; drill in, tick requests, offer one item to each.
+- **Roles and gating (D292):** owners and managers; existing `requests.*` flags plus new
+  `stock.form`; everything audited; help topics.
+
+**Deferred:** AI extraction from DMs (B39); buyer cancelling from a link; alerts when
+matching stock arrives; the cross-seller Wanted Board.
+
+**Acceptance:**
+- A buyer submits the public form without an account; their number matches an existing
+  buyer or creates one.
+- Requests never hold stock; only an accepted offer does.
+- An expired or withdrawn offer, or one whose stock has sold, can't be accepted.
+- Rooted and unrooted requests group separately on the Wanted List; closed and fulfilled
+  requests aren't listed.
+- Offering one item to three requests from the Wanted List gives three offers, each with its
+  own link.
+- Open requests close after 90 days unless extended.
+- Host/packers and other sellers see no requests.

@@ -513,3 +513,16 @@ Superseded by D240–D244 (Round 38): B27 was re-scoped to a simpler To ship lis
 | D282 | Confirming | A review table shows one row per comment with its sender, buyer, item and quantity. Clear matches are ticked; unclear rows need a choice. One Confirm makes the ticked claims. Nothing is claimed before Confirm. |
 | D283 | Repeats and privacy | Each claim keeps its message's time and sender as the message reference, so a message pasted again shows as already claimed and is skipped. The pasted text itself isn't stored. |
 | D284 | Roles and gating (B46) | Owners, managers and the session's host can paste, as with Quick Claim (D217). Gated by a new `sales.paste_claims` flag (core, implemented) that depends on `sales.quick_claim`. Claims are audited as now, marked as pasted. Help covers pasting claims. |
+
+## Round 43 — Plant requests, offers and Wanted List (B28) (2026-12-12)
+
+| ID | Question | Decision |
+|----|----------|----------|
+| D285 | Entry | Owners and managers record requests for a buyer, and each seller has a public request form link to share in WhatsApp. Buyers fill it in without an account. AI extraction from DMs stays with B39. |
+| D286 | Plant form | Stock items and requests get an optional form from a fixed list: cutting (unrooted), rooted cutting, plant, tissue culture. Matching and the Wanted List use it, so rooted and unrooted requests group separately (WL01). |
+| D287 | Matching | A request page suggests in-stock items that match the plant name or cultivar, ranking those with the same form, a price within budget and enough available units first. The seller picks the item to offer. Nothing is offered automatically. |
+| D288 | Offers | An offer has a price and an expiry and is sent as a WhatsApp message link (D269). It opens a buyer page with Accept, which holds the stock as a standard reservation and adds it to the buyer's order. An expired or withdrawn offer, or stock sold elsewhere, can't be accepted (RQ02). |
+| D289 | Form buyer | The public form needs a name and WhatsApp number and a consent tick for contact about the request. A number that matches one of the seller's buyers attaches the request to them; a new number creates a buyer. The form is rate limited and has a honeypot. |
+| D290 | Closing | Requests are open, offered, fulfilled (an offer accepted) or closed by the seller with a reason. Open requests close after 90 days unless the seller extends them. Offers expire after 48 hours by default; the seller can change it. Requests never reserve stock. |
+| D291 | Wanted List | Open and offered requests grouped by plant (cultivar or name) and form, with a count, budget range and provinces. The seller drills into a group, ticks several requests and offers one stock item to each; every buyer gets their own offer and link. Closed and fulfilled requests are left out. |
+| D292 | Roles and gating (B28) | Owners and managers handle requests, offers and the Wanted List; host/packers see none of it. Gated by the existing `requests.manual`, `requests.form`, `requests.matching`, `requests.offers` and `requests.wanted_list` flags and a new `stock.form` flag. Every action is audited. Help topics cover requests and offers, and the Wanted List. |
