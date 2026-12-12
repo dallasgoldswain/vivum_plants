@@ -92,7 +92,7 @@ pilot readiness. Batches marked "After pilot" wait for feedback from real seller
 
 | ID | Feature | PRD | Depends on | Status |
 |---|---|---|---|---|
-| B44 | Pilot readiness: POPIA review, production deploy, rollout (app store review moves with B36) | §31 step 6, D25–D27, D248 | all pilot features | Planned |
+| B44 | Pilot readiness: POPIA review, production deploy, rollout (app store review moves with B36) | §31 step 6, D25–D27, D248, D309–D316 | all pilot features | Discussed |
 
 ---
 
@@ -1565,3 +1565,40 @@ permission is undecided and only when `notifications.web_push` and the VAPID key
 present. Production must enable `client.pwa` and `client.offline_queue` (core, so
 `Capabilities.sync!` turns them on in development only), or offline reading and queues stay
 off. Help topic `install-app` reviewed.
+
+### B44 Pilot readiness — discussed 2026-12-12
+
+**Scope**
+- **Deploy (D309, D313, D316):** a real `config/deploy.yml` for one Hetzner VPS: the app
+  behind kamal-proxy with SSL at `plants.vivumlabs.co.za`, a PostgreSQL 18 accessory with
+  the four production databases, images on ghcr.io, and secrets from `.kamal/secrets`.
+  `bin/release` checks that CI on main is green, then runs `kamal deploy`. First-deploy
+  runbook including `db:seed`, VAPID keys, and enabling `client.pwa`/`client.offline_queue`.
+- **Backups (D311):** Hetzner backups on, plus a nightly job (Kamal accessory or cron) that
+  dumps the four databases and tars storage, encrypts with age, uploads to the bucket and
+  prunes (14 daily, 6 monthly). A documented restore drill run once before the pilot.
+- **Monitoring (D312):** an `ErrorEvent` table filled by a Rails error subscriber (class,
+  message, first and last seen, count, filtered context), listed in Madmin, with an operator
+  email at most hourly. External uptime check on `/up`.
+- **POPIA (D310, D314):** `docs/popia_review.md` for the attorney; a public
+  `/legal/sub-processors` page; the privacy notice and terms name the EU hosting, the s72
+  basis and the sub-processors.
+- **Rollout (D315):** sign-up only through an invitation or referral link while
+  `account.invite_only` is on; `pilot:enable[seller]` turns on the pilot flags for a seller
+  and audits it; a rollout checklist.
+
+**Deferred:** the move to an SA VPS (before public launch); app store review (B36).
+
+**Acceptance:**
+- `kamal setup` on a fresh Hetzner server brings up the app, the database and SSL; `/up`
+  is green.
+- `bin/release` refuses while CI on main is red or running.
+- The nightly backup uploads an encrypted archive; the restore drill rebuilds the databases
+  and photos on a scratch server.
+- An exception in a request creates or updates one `ErrorEvent` and sends at most one email
+  an hour.
+- With invite-only on, `/registrations/new` without an invitation or referral explains how
+  to get in; with one, sign-up works.
+- `pilot:enable` turns on exactly the pilot flags for one seller and writes an audit event.
+- The sub-processors page lists Hetzner, Resend, the backup bucket and GitHub, and the
+  privacy notice links it.

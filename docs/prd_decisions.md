@@ -552,3 +552,16 @@ Superseded by D240–D244 (Round 38): B27 was re-scoped to a simpler To ship lis
 | D306 | Updates | When a new version of the app is waiting, a banner says "A new version is ready" with Refresh. Queued offline entries are kept across updates. |
 | D307 | Offline switched off | With `client.offline_queue` off, the service worker caches no pages and forms post online as normal. Entries already queued on a device still sync, so nothing is lost. Installing and push carry on. |
 | D308 | Gating (B35) | `client.pwa` (core) covers the manifest, the install and push cards and the update banner. `client.offline_queue` depends on it and covers offline reading and queues. Help topic `install-app`; `working-offline` is tied to `client.offline_queue`. |
+
+## Round 46 — Pilot readiness (B44) (2026-12-12)
+
+| ID | Question | Decision |
+|----|----------|----------|
+| D309 | Hosting | One VPS deployed with Kamal: the app, Solid Queue in Puma, and PostgreSQL 18 as a Kamal accessory on the same machine. For the pilot it runs on Hetzner in the EU. |
+| D310 | Hetzner for the pilot | Invited pilot sellers and their buyers' data run on Hetzner. The privacy notice names the EU hosting and the POPIA s72 basis (the GDPR gives adequate protection), and the attorney reviews it. The same Kamal setup moves to a South African VPS before public launch. |
+| D311 | Backups | Hetzner's daily server backups, plus a nightly encrypted (age) offsite copy: pg_dump of all four databases and a tar of the photo storage volume, sent to an S3-compatible bucket. Daily copies kept 14 days, monthly copies 6 months. A restore drill in B44 proves it works. |
+| D312 | Monitoring | Rails' error reporter stores exceptions in a table listed in Madmin and emails the operator about new errors, at most one email an hour. A free external uptime check calls `/up`. No third-party error service. |
+| D313 | Registry | Images go to a private GitHub Container Registry (ghcr.io), pushed with a token held in `.kamal/secrets`. |
+| D314 | POPIA review | `docs/popia_review.md` is the pack for the attorney: data inventory, purposes, retention (O5, O13, O14), sub-processors, the cross-border basis, and the Information Officer. A public sub-processors page is added, and the privacy notice and terms name the sub-processors and the hosting. The attorney's sign-off is a founder task tracked in the plan, and it must come before the first real buyer data. |
+| D315 | Rollout | Invite only. Public sign-up is off during the pilot: accounts come from an invitation or a referral link. Seller workspaces are invite-only (5–10 sellers, D25). Core flags are on for everyone; pilot flags go on per seller with `bin/rails "pilot:enable[seller]"`, which is audited. A rollout checklist is kept in the build plan. |
+| D316 | Deploy flow | `kamal deploy` is run by hand from the founder's machine once CI on main is green. `bin/release` refuses to deploy unless CI is green. `db:prepare` runs on boot, plus a one-off `db:seed` for the first deploy. |
