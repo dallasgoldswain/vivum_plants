@@ -31,7 +31,7 @@ bin/setup
 
 This installs gems, prepares the database and starts the server at http://localhost:3001 (set `PORT` to change it). Use `bin/setup --skip-server` to set up without starting it, and `bin/dev` to start it later. `bin/dev` runs the web server (with the job worker inside Puma) and the Tailwind watcher via `Procfile.dev`.
 
-Emails (verification, password reset) are not sent in development; preview them at http://localhost:3001/rails/mailers. Production sends through [Resend](https://resend.com).
+Emails are not sent in development: every email is caught and shown at http://localhost:3001/letter_opener ([letter_opener_web](https://github.com/fgrehm/letter_opener_web)). Mailer previews are at http://localhost:3001/rails/mailers. Production sends through [Resend](https://resend.com).
 
 `bin/setup` also runs the seeds, which create your platform operator account from `user.admin_email` and `user.admin_password` in credentials (`bin/rails db:seed` to run them on their own). The account is created once and its password is never overwritten. You'll be asked to set up two-step sign-in the first time you sign in.
 

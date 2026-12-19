@@ -1,5 +1,6 @@
 Rails.application.routes.draw do
   draw :madmin
+  mount LetterOpenerWeb::Engine, at: "/letter_opener" if Rails.env.development?
   resource :session
   resources :passwords, param: :token
   resource :registration, only: %i[ new create ]

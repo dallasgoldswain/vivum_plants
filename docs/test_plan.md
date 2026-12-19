@@ -38,14 +38,10 @@ sign-off.
 - [ ] Background jobs run inside the web server in development (Solid Queue plugin):
       the log shows `SolidQueue` starting.
 
-**Reading emails locally.** Development has no mail server, so nothing reaches an inbox.
-Each email is written to `log/development.log` when it's sent. To find the latest one:
-
-```bash
-grep -n "Subject:" log/development.log | tail -5
-```
-
-Open the log at that line to copy the link. Links point at `localhost:3001`.
+**Reading emails locally.** Development catches every email instead of sending it, so
+nothing reaches a real inbox. Open http://localhost:3001/letter_opener to read them, newest
+first, and click links straight from there. Links point at `localhost:3001`. Use Clear to
+empty the list between sections.
 
 **Running scheduled jobs on demand** (instead of waiting for `config/recurring.yml`):
 
@@ -81,7 +77,7 @@ log.
       Expect: the form shows an error and keeps the email.
 - [ ] Sign up without ticking the terms. Expect: refused with a clear message.
 - [ ] Sign up properly. Expect: signed in, a "verify your email" notice, and a
-      verification email in the log.
+      verification email in the mailbox.
 - [ ] Open the verification link. Expect: email verified, notice gone.
 - [ ] Open the same link again. Expect: a polite "already used or expired" message,
       not an error page.
@@ -90,7 +86,7 @@ log.
 - [ ] **Sign out, sign in** with a wrong password. Expect: refused, no hint whether the
       email exists.
 - [ ] Sign in correctly. Expect: lands on Today.
-- [ ] **Forgotten password:** request a reset. Expect: email in the log; the link sets a
+- [ ] **Forgotten password:** request a reset. Expect: email in the mailbox; the link sets a
       new password; the old password no longer works.
 - [ ] **Two-step sign-in:** turn it on from Account settings with an authenticator app.
       Expect: backup codes shown once.
@@ -114,7 +110,7 @@ log.
 ### A3. Sellers, invites and members — B02, B06, B07 (accepting-an-invite, members, selling)
 
 - [ ] As Operator, open `/madmin/invitations` and invite `owner-a@test.local` as owner
-      of a new seller "Fern Test". Expect: invitation email in the log.
+      of a new seller "Fern Test". Expect: invitation email in the mailbox.
 - [ ] In a private window, open the link signed out. Expect: asked to sign up or sign
       in with that email.
 - [ ] Sign up as Owner A from the link. Expect: asked to accept the seller terms and set
@@ -124,7 +120,7 @@ log.
 - [ ] As Operator, **resend** and **revoke** a spare invitation. Expect: a revoked link
       no longer works.
 - [ ] As Owner A, **Members**: invite Manager A (manager) and Packer A (host packer).
-      Expect: both emails in the log; both appear as pending.
+      Expect: both emails in the mailbox; both appear as pending.
 - [ ] Accept both. Expect: they appear as members with the right role.
 - [ ] Change Packer A's role, then change it back. Remove and re-invite someone.
 - [ ] As Manager A, try to open Members. Expect: can't manage members (owners only).
@@ -306,7 +302,7 @@ Signed in as Owner A.
 - [ ] **Settings:** untick a kind for the app only. Trigger it again. Expect: no new bell
       item.
 - [ ] Set the daily summary hour to the current hour; run `NotificationDigestJob`.
-      Expect: one digest email in the log listing care due and business items.
+      Expect: one digest email in the mailbox listing care due and business items.
 - [ ] Run it again. Expect: no second email the same day.
 - [ ] Open the digest's **unsubscribe** link signed out. Expect: unsubscribed after
       confirming.

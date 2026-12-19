@@ -511,6 +511,8 @@ Unreleased. Reference PRD requirement or decision IDs (e.g. SO02, D35) where the
   `force_ssl`, mailer link host, and Kamal proxy with Let's Encrypt (D32).
 - Development runs on port 3001; `bin/dev` starts web and the Tailwind watcher via
   `Procfile.dev`.
+- Development catches emails with `letter_opener_web` and shows them at `/letter_opener`
+  (mounted in development only) instead of failing silently against SMTP on localhost.
 - Production database password from `VIVUM_PLANTS_DATABASE_PASSWORD` or `db.password` in
   credentials.
 - Fixed, non-secret Active Record encryption keys for development and test only; production
