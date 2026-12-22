@@ -1,5 +1,3 @@
-require "csv"
-
 # Sale Closeout (SC01, SC02, D219–D227): owners and managers turn a session's wins and claims
 # into orders, one per buyer, and follow them through payment. Host/packers can't open it.
 class Sell::SaleSessions::CloseoutsController < Sell::BaseController
@@ -26,7 +24,7 @@ class Sell::SaleSessions::CloseoutsController < Sell::BaseController
     def back(**flash) = redirect_to(sell_sale_session_closeout_path(@sale_session, view: params[:view].presence), **flash)
 
     def closeout_csv
-      CSV.generate do |csv|
+      CsvExport.generate do |csv|
         csv << %w[ buyer order item quantity price_each line_total subtotal payment_state hold_expires_at ]
         @closeout.orders_for(@view).each do |order|
           order.active_lines.each do |line|

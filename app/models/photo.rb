@@ -32,6 +32,7 @@ class Photo < ApplicationRecord
   validate :same_owner
 
   after_create :become_cover_if_none
+  after_destroy :leave_listings, if: :stock_item_id
 
   scope :standalone, -> { where(care_event_id: nil, environment_event_id: nil) }
   scope :newest_first, -> { order(taken_on: :desc, id: :desc) }
@@ -88,6 +89,11 @@ class Photo < ApplicationRecord
   private
     def become_cover_if_none
       subject.update_column(:cover_photo_id, id) unless subject.cover_photo_id
+    end
+
+    # A listing keeps its photos as ids; a deleted photo must not stay behind on it.
+    def leave_listings
+      Listing.where(stock_item_id: stock_item_id).where("? = ANY(photo_ids)", id).update_all([ "photo_ids = array_remove(photo_ids, ?)", id ])
     end
 
     def image_attached

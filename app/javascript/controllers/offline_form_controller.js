@@ -44,13 +44,13 @@ export default class extends Controller {
     } else if (outcome.result === "rejected") {
       this.say(outcome.errors.join(" "))
     } else if (document.querySelector("meta[name=vivum-offline]")?.content === "off") {
-      this.say("You're offline. Try again when you're back online.")
+      this.say(outcome.result === "retry" ? "That couldn't be saved just now. Try again in a minute." : "You're offline. Try again when you're back online.")
     } else {
       await queue.add(item)
       form.reset()
       this.keyTarget.value = crypto.randomUUID()
       form.closest("dialog")?.close()
-      this.say("Saved on this device. It'll be sent when you're back online.")
+      this.say(outcome.result === "retry" ? "Saved on this device. We'll try sending it again." : "Saved on this device. It'll be sent when you're back online.")
     }
   }
 

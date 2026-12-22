@@ -1,5 +1,3 @@
-require "csv"
-
 # A stock import (IM01, IM02, D199–D208), numbered I-0001 per seller. Uploading reads the
 # file into rows, each with its errors and warnings, and writes nothing to stock. Commit
 # checks every row again and creates items and receives stock through Stock::Ledger in one
@@ -122,14 +120,14 @@ class StockImport < ApplicationRecord
   end
 
   def errors_csv
-    CSV.generate do |csv|
+    CsvExport.generate do |csv|
       csv << %w[ line sku name problem ]
       rows.each { |row| row["errors"].to_a.each { csv << [ row["line"], row["sku"], row["name"], it ] } }
     end
   end
 
   def report_csv
-    CSV.generate do |csv|
+    CsvExport.generate do |csv|
       csv << %w[ line action sku name location quantity ]
       report.each { csv << it.values_at("line", "action", "sku", "name", "location", "quantity") }
     end

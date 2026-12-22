@@ -42,12 +42,12 @@ class StockItem < ApplicationRecord
   # Rands in the forms; cents in the database.
   def price = price_cents && price_cents / 100.0
   def price=(value)
-    self.price_cents = rands_to_cents(value)
+    self.price_cents = Rands.cents(value)
   end
 
   def cost = cost_cents && cost_cents / 100.0
   def cost=(value)
-    self.cost_cents = rands_to_cents(value)
+    self.cost_cents = Rands.cents(value)
   end
 
   def archived? = archived_at.present?
@@ -79,12 +79,5 @@ class StockItem < ApplicationRecord
 
       taken = seller.stock_items.where("LOWER(code) = ?", code.downcase).where.not(id: id).exists?
       errors.add(:code, "is already used for another item") if taken
-    end
-
-    def rands_to_cents(value)
-      value = value.to_s.delete(" ,R").strip
-      value.empty? ? nil : (BigDecimal(value) * 100).round.to_i
-    rescue ArgumentError
-      -1
     end
 end

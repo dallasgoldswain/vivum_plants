@@ -87,10 +87,7 @@ class Order < ApplicationRecord
 
   # Rands in the forms, cents in the database; blank is 0 and nonsense is -1 (invalid).
   def self.cents(value)
-    value = value.to_s.delete(" ,R").strip
-    value.empty? ? 0 : (BigDecimal(value) * 100).round.to_i
-  rescue ArgumentError
-    -1
+    Rands.cents(value) || 0
   end
 
   def shipping=(value)

@@ -1,5 +1,3 @@
-require "csv"
-
 # Sell → Sessions (LS01, D209, D210, D218): owners and managers set up a live sale and follow
 # its results; host/packers see the sessions they host and go straight to Host View.
 class Sell::SaleSessionsController < Sell::BaseController
@@ -66,7 +64,7 @@ class Sell::SaleSessionsController < Sell::BaseController
     end
 
     def results_csv(sessions)
-      CSV.generate do |csv|
+      CsvExport.generate do |csv|
         csv << %w[ session kind lot code quantity state winner price backup backup_bid transferred payment_due recorded_at ]
         SaleLot.where(sale_session: sessions).where.not(state: "queued").includes(:sale_session, :stock_item).order(:sale_session_id, :number).each do |lot|
           csv << [ lot.sale_session.name, "lot", lot.number, lot.stock_item.code, lot.quantity, lot.state, lot.winner_name, lot.price_cents&./(100.0), lot.backup_name, lot.backup_bid_cents&./(100.0), lot.transferred_at&.iso8601, lot.payment_due_at&.iso8601, lot.resolved_at&.iso8601 ]

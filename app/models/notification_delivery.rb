@@ -10,9 +10,12 @@ class NotificationDelivery < ApplicationRecord
   enum :state, STATES.index_by(&:itself), validate: true
   validates :channel, inclusion: { in: User::NotificationSettings::CHANNELS.keys }
 
-  # The delivery for this occurrence, or nil when it already exists.
+  # The delivery for this occurrence, or nil when it already exists. The savepoint keeps a
+  # refused duplicate from aborting the caller's transaction, such as an order's payment.
   def self.claim(user, channel, key, deliver_at: Time.current, notification: nil)
-    create!(user: user, channel: channel, key: key, notification: notification, deliver_at: deliver_at, state: deliver_at.future? ? "held" : "queued")
+    transaction(requires_new: true) do
+      create!(user: user, channel: channel, key: key, notification: notification, deliver_at: deliver_at, state: deliver_at.future? ? "held" : "queued")
+    end
   rescue ActiveRecord::RecordNotUnique
     nil
   end

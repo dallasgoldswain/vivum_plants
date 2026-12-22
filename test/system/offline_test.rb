@@ -62,6 +62,34 @@ class OfflineTest < ApplicationSystemTestCase
     assert_equal "Seaweed feed", CareEvent.feeding.sole.product
   end
 
+  test "an entry the server refuses is marked, and the entries after it are still sent" do
+    sign_in
+    visit plant_path(plants(:anubias))
+    assert_text "Add an observation"
+
+    page.driver.browser.network_conditions = { offline: true, latency: 0, throughput: 0 }
+    fill_in "Note", with: "Still sent"
+    click_on "Save observation"
+    assert_text "Saved on this device"
+    # An entry for a plant that's since been deleted; its key puts it first in the queue.
+    page.evaluate_async_script(<<~JS, plants(:anubias).id)
+      const [plant, done] = arguments
+      const open = indexedDB.open("vivum-offline", 2)
+      open.onsuccess = () => {
+        const store = open.result.transaction("queue", "readwrite").objectStore("queue")
+        store.put({ key: "0", userId: document.body.dataset.offlineSyncUserIdValue, subject: `plant:${plant}`, url: "/plants/0/care_events", summary: "Doomed", fields: [["care_event[note]", "Doomed"]], files: [] }).onsuccess = () => done(true)
+      }
+    JS
+
+    page.driver.browser.network_conditions = { offline: false, latency: 0, throughput: 0 }
+    page.execute_script("window.dispatchEvent(new Event('online'))")
+    assert_text "What this belongs to is no longer there.", wait: 10
+    assert_equal [ "Still sent" ], CareEvent.pluck(:note)
+
+    click_on "Discard", match: :first
+    assert_no_text "Doomed"
+  end
+
   test "Water saves at once online, and Undo removes it" do
     sign_in
     visit plant_path(plants(:anubias))

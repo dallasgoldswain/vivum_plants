@@ -110,6 +110,16 @@ class OrderPaymentTest < ActiveSupport::TestCase
     assert pdf.start_with?("%PDF")
   end
 
+  test "a payment voided and recorded again counts, and tells the team once (D294)" do
+    Flipper.enable("notifications.in_app")
+    order = order(1)
+    first = pay(order, 20000)
+    order.void_payment!(first, reason: "Wrong reference", member: @member)
+    pay(order, 20000)
+    assert_equal [ "paid", 20000 ], [ order.reload.payment_state, order.paid_cents ]
+    assert_equal 1, NotificationDelivery.where(user: users(:owner), key: "order_paid:#{order.id}", channel: "in_app").count
+  end
+
   private
     def order(quantity)
       @seller.orders.create!(buyer: @buyer).tap { it.add_line!(item: @pothos, quantity: quantity, member: @member) }

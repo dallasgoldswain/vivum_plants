@@ -32,8 +32,6 @@ class Acquisition < ApplicationRecord
   end
 
   def cost=(value)
-    self.cost_cents = value.blank? ? nil : (BigDecimal(value.to_s.delete(" ,")) * 100).round
-  rescue ArgumentError
-    self.cost_cents = -1 # fails validation: not a number
+    self.cost_cents = Rands.cents(value)
   end
 end

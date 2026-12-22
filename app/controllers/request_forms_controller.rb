@@ -49,7 +49,8 @@ class RequestFormsController < ApplicationController
       permitted.merge(contact_preference: "whatsapp")
     end
 
-    # A number the seller already has is that buyer (D289); a new one is a new buyer.
+    # A number the seller already has is that buyer (D289); a new one is a new buyer. Anyone can
+    # type a number, so the form never changes an existing buyer's consents (D317).
     def find_or_build_buyer
       phone = PhoneNumber.normalise(@phone)
       buyer = @seller.buyers.active.find_by(phone: phone) || @seller.buyers.new(name: @name, phone: phone)
@@ -68,7 +69,7 @@ class RequestFormsController < ApplicationController
         buyer.save!
         @plant_request.buyer = buyer
         @plant_request.save!
-        buyer.record_consent!("whatsapp_messages", granted: true, source: "buyer", method: "Request form") unless buyer.consent?("whatsapp_messages")
+        buyer.record_consent!("whatsapp_messages", granted: true, source: "buyer", method: "Request form") if new_buyer
         Audit.record("buyer.created", target: buyer, details: { source: "request_form" }) if new_buyer
         Audit.record("plant_request.created", target: @plant_request, details: { source: "form" })
       end

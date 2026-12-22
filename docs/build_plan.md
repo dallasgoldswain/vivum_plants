@@ -1465,8 +1465,8 @@ locks the request and offer, adds the line to the buyer's open unpaid `request` 
 has no receipt (or a new order) and reserves until the later of the order's current hold and
 now plus the hold time; a refusal rolls everything back. After accepting, the buyer lands on
 their order link page when `buyer.order_link` is on. The public form needs a name, a valid
-number and the consent tick; it records a `whatsapp_messages` consent if the buyer hasn't
-one, has a hidden `website` field for bots, and allows 5 posts per 10 minutes. Seller form
+number and the consent tick; it records a `whatsapp_messages` consent for a new buyer only
+(D317), has a hidden `website` field for bots, and allows 5 posts per 10 minutes. Seller form
 tokens are made the first time the Requests page shows the link. Buyer merge moves requests,
 export lists them, and deletion removes them. Help topics `plant-requests` and `wanted-list`
 reviewed.

@@ -20,6 +20,9 @@ class PasswordsController < ApplicationController
   end
 
   def update
+    # has_secure_password ignores an empty password, so the update would "succeed" unchanged.
+    return redirect_to(edit_password_path(params[:token]), alert: "Enter a new password.") if params[:password].blank?
+
     if @user.update(params.permit(:password, :password_confirmation))
       @user.sessions.destroy_all
       Audit.record("password.reset_completed", actor: @user, target: @user)

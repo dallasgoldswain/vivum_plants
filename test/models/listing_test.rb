@@ -64,4 +64,32 @@ class ListingTest < ActiveSupport::TestCase
     listing.photo_ids = [ 999_999 ]
     assert_not listing.valid?
   end
+
+  test "deleting a listed photo takes it off the listing, and the plant can still be sold" do
+    specimen = @seller.stock_items.create!(kind: "specimen", name: "Variegata", price: "900")
+    ledger = Stock::Ledger.new(specimen, member: users(:owner))
+    ledger.receive!(quantity: 1, location: @greenhouse)
+    doomed, kept = 2.times.map { photo_of(specimen) }
+    listing = Listing.from_item(specimen.reload).tap { it.photo_ids = [ doomed.id, kept.id ] }.tap(&:save!).tap(&:activate!)
+
+    doomed.destroy!
+    assert_equal [ kept.id ], listing.reload.photo_ids
+    listing.pause!
+    ledger.fulfil!(ledger.hold!(quantity: 1, location: @greenhouse, held_for: "A", expires_at: 1.day.from_now))
+    assert listing.reload.ended?
+  end
+
+  test "a listing refuses another item's photo" do
+    other = @seller.stock_items.create!(kind: "batch", name: "Hoya", price: "90")
+    listing = Listing.from_item(@item).tap { it.photo_ids = [ photo_of(other).id ] }
+    assert_not listing.valid?
+  end
+
+  private
+    def photo_of(item)
+      Photo.new(user: users(:owner), stock_item: item, taken_on: Date.current).tap do |photo|
+        photo.image.attach(io: file_fixture("leaf.jpg").open, filename: "leaf.jpg", content_type: "image/jpeg")
+        photo.save!
+      end
+    end
 end

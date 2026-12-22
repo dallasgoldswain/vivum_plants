@@ -1,5 +1,3 @@
-require "csv"
-
 # Sell → Orders (SE05, D179–D187): owners and managers create orders for a buyer, add lines,
 # reserve, fulfil or cancel them. Lines and stock change through the order's own actions.
 class Sell::OrdersController < Sell::BaseController
@@ -74,7 +72,7 @@ class Sell::OrdersController < Sell::BaseController
     def buyer_choices = Current.seller.buyers.active.by_name
 
     def orders_csv(orders)
-      CSV.generate do |csv|
+      CsvExport.generate do |csv|
         csv << %w[ number buyer source state payment_state delivery_method shipping_address lines shipping discount discount_reason total paid currency created_at fulfilled_at cancelled_at cancel_reason ]
         orders.includes(:lines, :payments).order(:number).each do |order|
           csv << [ order.reference, order.buyer_name, order.source, order.state, order.payment_state, order.delivery_method, order.shipping_lines.join(", ").presence, order.lines_cents / 100.0, order.shipping, order.discount, order.discount_reason,
@@ -84,7 +82,7 @@ class Sell::OrdersController < Sell::BaseController
     end
 
     def payments_csv(orders)
-      CSV.generate do |csv|
+      CsvExport.generate do |csv|
         csv << %w[ number kind amount method paid_on reference reason recorded_by voided_at void_reason ]
         OrderPayment.where(order: orders).includes(:order, :recorded_by).order("orders.number", :id).references(:order).each do |payment|
           csv << [ payment.order.reference, payment.kind, payment.amount_cents / 100.0, payment.method, payment.paid_on.iso8601, payment.reference, payment.reason, payment.recorded_by&.email_address, payment.voided_at&.iso8601, payment.void_reason ]
@@ -93,7 +91,7 @@ class Sell::OrdersController < Sell::BaseController
     end
 
     def documents_csv(orders)
-      CSV.generate do |csv|
+      CsvExport.generate do |csv|
         csv << %w[ reference kind order total vat_rate vat issued_at reason ]
         OrderDocument.where(order: orders).includes(:order).order(:number).each do |document|
           csv << [ document.reference, document.kind, document.order.reference, document.total_cents / 100.0, document.vat_rate&.to_s, document.vat_cents && document.vat_cents / 100.0, document.issued_at.iso8601, document.reason ]
@@ -102,7 +100,7 @@ class Sell::OrdersController < Sell::BaseController
     end
 
     def returns_csv(orders)
-      CSV.generate do |csv|
+      CsvExport.generate do |csv|
         csv << %w[ number code quantity location outcome reason member created_at ]
         OrderReturn.joins(:order_line).where(order_lines: { order_id: orders.select(:id) }).includes(:stock_location, :member, order_line: [ :order, :stock_item ]).order(:created_at).each do |returned|
           csv << [ returned.order_line.order.reference, returned.order_line.stock_item.code, returned.quantity, returned.stock_location.name, returned.outcome, returned.reason, returned.member&.email_address, returned.created_at.iso8601 ]
@@ -111,7 +109,7 @@ class Sell::OrdersController < Sell::BaseController
     end
 
     def lines_csv(orders)
-      CSV.generate do |csv|
+      CsvExport.generate do |csv|
         csv << %w[ number code description quantity agreed_price unit_price price_reason state cancel_reason ]
         OrderLine.where(order: orders).includes(:order, :stock_item).order("orders.number", :id).references(:order).each do |line|
           csv << [ line.order.reference, line.stock_item.code, line.description, line.quantity, line.agreed_price_cents / 100.0, line.unit_price_cents / 100.0, line.price_reason, line.state, line.cancel_reason ]

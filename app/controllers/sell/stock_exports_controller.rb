@@ -1,5 +1,3 @@
-require "csv"
-
 # The business's stock as CSV (D163): items with their totals, or the movement ledger.
 # Owners and managers only, since it includes prices and costs.
 class Sell::StockExportsController < Sell::BaseController
@@ -18,7 +16,7 @@ class Sell::StockExportsController < Sell::BaseController
 
   private
     def items_csv
-      CSV.generate do |csv|
+      CsvExport.generate do |csv|
         csv << %w[ code kind name cultivar botanical_name size price cost currency saleable unavailable held available archived ]
         Current.seller.stock_items.includes(:balances).by_name.each do |item|
           totals = item.totals
@@ -28,7 +26,7 @@ class Sell::StockExportsController < Sell::BaseController
     end
 
     def listings_csv
-      CSV.generate do |csv|
+      CsvExport.generate do |csv|
         csv << %w[ reference code title price listed_quantity available state created_at ended_at ]
         Current.seller.listings.includes(stock_item: :balances).order(:number).each do |listing|
           csv << [ listing.reference, listing.stock_item.code, listing.title, listing.price, listing.listed_quantity, listing.available, listing.display_state, listing.created_at.iso8601, listing.ended_at&.iso8601 ]
@@ -37,7 +35,7 @@ class Sell::StockExportsController < Sell::BaseController
     end
 
     def movements_csv
-      CSV.generate do |csv|
+      CsvExport.generate do |csv|
         csv << %w[ occurred_at code kind quantity bucket location to_location reason member ]
         Current.seller.stock_movements.includes(:stock_item, :stock_location, :to_location, :member).order(:occurred_at, :id).each do |movement|
           csv << [ movement.occurred_at.iso8601, movement.stock_item.code, movement.kind, movement.quantity, movement.bucket, movement.stock_location.name, movement.to_location&.name, movement.reason, movement.member&.email_address ]

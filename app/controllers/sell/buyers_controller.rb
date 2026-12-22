@@ -1,5 +1,3 @@
-require "csv"
-
 # Sell → Buyers (BY01, D171, D176): owners and managers manage buyers; host/packers see
 # names and aliases only. Deleting is the buyer's data request (D177), for owners.
 class Sell::BuyersController < Sell::BaseController
@@ -89,7 +87,7 @@ class Sell::BuyersController < Sell::BaseController
     def buyer_params = params.expect(buyer: %i[ name phone email contact_preference ])
 
     def buyers_csv(buyers)
-      CSV.generate do |csv|
+      CsvExport.generate do |csv|
         csv << %w[ name phone email contact_preference verified_at aliases default_address whatsapp_messages marketing created_at ]
         buyers.each do |buyer|
           csv << [ buyer.name, buyer.phone, buyer.email, buyer.contact_preference, buyer.verified_at&.iso8601, buyer.aliases.map(&:label).join("; "), buyer.default_address&.one_line, buyer.consent?(:whatsapp_messages), buyer.consent?(:marketing), buyer.created_at.iso8601 ]

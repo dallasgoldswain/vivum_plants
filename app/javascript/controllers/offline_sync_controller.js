@@ -25,6 +25,7 @@ export default class extends Controller {
       const items = (await queue.all()).filter((item) => item.userId === this.userIdValue && !item.errors)
       for (const item of items) {
         const outcome = await send(item)
+        // Only a lost connection stops the rest; one entry's trouble never holds up the others.
         if (outcome.result === "offline") break
         if (outcome.result === "sent") { await queue.remove(item.key); sent = true }
         if (outcome.result === "rejected") await queue.update({ ...item, errors: outcome.errors })

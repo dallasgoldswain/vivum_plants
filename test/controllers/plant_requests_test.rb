@@ -56,12 +56,13 @@ class PlantRequestsTest < ActionDispatch::IntegrationTest
     post request_form_path(token), params: { name: "Sam", phone: "083 123 4567", consent: "1", plant_request: { plant_name: "Hoya", form: "cutting", quantity: 2 } }
     assert_redirected_to request_form_path(token)
     assert_equal [ @buyer, "form", "cutting" ], [ @seller.plant_requests.last.buyer, @seller.plant_requests.last.source, @seller.plant_requests.last.form ]
-    assert @buyer.reload.consent?("whatsapp_messages")
+    assert_empty @buyer.reload.consents, "anyone can type a buyer's number, so their consents stay as they are (D317)"
     assert_equal "New request: Hoya", users(:manager).notifications.sole.title
 
     assert_difference -> { @seller.buyers.count } => 1, -> { @seller.plant_requests.count } => 1 do
       post request_form_path(token), params: { name: "Lee New", phone: "0821112222", consent: "1", plant_request: { plant_name: "Monstera", quantity: 1 } }
     end
+    assert @seller.buyers.find_by!(name: "Lee New").consent?("whatsapp_messages")
     assert_no_difference -> { @seller.plant_requests.count } do
       post request_form_path(token), params: { website: "spam", name: "Bot", phone: "0820000000", consent: "1", plant_request: { plant_name: "x" } }
     end

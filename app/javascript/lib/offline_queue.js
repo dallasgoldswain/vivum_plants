@@ -43,8 +43,18 @@ export function csrfToken() {
   return document.querySelector("meta[name=csrf-token]")?.content
 }
 
-// Sends one queued form. Resolves "sent", "rejected" (the server refused it) or "offline"
-// (try again later). The form's idempotency key means a resend never saves twice.
+// Answers that no resend will change: the record is gone, not allowed, or too big.
+const REFUSALS = {
+  400: "The app couldn't read this entry.",
+  403: "You can't add this here any more.",
+  404: "What this belongs to is no longer there.",
+  410: "What this belongs to is no longer there.",
+  413: "The photos are too big to send."
+}
+
+// Sends one queued form. Resolves "sent", "rejected" (the server refused it), "offline" (no
+// connection) or "retry" (reached the server, but try again later: an error there, or a
+// redirect to sign in). The form's idempotency key means a resend never saves twice.
 export async function send(item) {
   const body = new FormData()
   for (const [name, value] of item.fields) body.append(name, value)
@@ -57,7 +67,9 @@ export async function send(item) {
     return { result: "offline" }
   }
   const data = await response.json().catch(() => ({}))
+  if (response.redirected) return { result: "retry" }
   if (response.ok) return { result: "sent", data }
   if (response.status === 422 && data.errors) return { result: "rejected", errors: data.errors }
-  return { result: "offline" }
+  if (REFUSALS[response.status]) return { result: "rejected", errors: [REFUSALS[response.status]] }
+  return { result: "retry" }
 }

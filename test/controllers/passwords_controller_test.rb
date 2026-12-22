@@ -62,6 +62,18 @@ class PasswordsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "update refuses a blank password and keeps the old one and its sessions" do
+    token = @user.password_reset_token
+    @user.sessions.create!
+    [ { password: "", password_confirmation: "" }, {} ].each do |params|
+      assert_no_changes -> { [ @user.reload.password_digest, @user.sessions.count ] } do
+        put password_path(token), params: params
+      end
+      assert_redirected_to edit_password_path(token)
+      assert_equal "Enter a new password.", flash[:alert]
+    end
+  end
+
   test "update with non matching passwords" do
     token = @user.password_reset_token
     assert_no_changes -> { @user.reload.password_digest } do

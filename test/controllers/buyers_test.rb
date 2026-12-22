@@ -155,4 +155,11 @@ class BuyersTest < ActionDispatch::IntegrationTest
     get sell_buyers_path(format: :csv)
     assert_match "Sam Dlamini,+27821234567", response.body
   end
+
+  test "a buyer's name can't become a spreadsheet formula in the export" do
+    @seller.buyers.create!(name: "=1+1", phone: "0821234567")
+    sign_in_as users(:owner)
+    get sell_buyers_path(format: :csv)
+    assert_match "\n'=1+1,+27821234567", response.body
+  end
 end

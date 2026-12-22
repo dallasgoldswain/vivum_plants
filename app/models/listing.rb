@@ -21,7 +21,7 @@ class Listing < ApplicationRecord
   validates :price_cents, presence: { message: "is needed to list it" }, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: false
   validates :listed_quantity, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
   validate :one_live_listing_per_item
-  validate :photos_of_the_item
+  validate :photos_of_the_item, if: :photo_ids_changed?
   validate { errors.add(:stock_item, "must belong to this business") if stock_item && stock_item.seller_id != seller_id }
 
   before_validation :assign_reference, on: :create
@@ -37,10 +37,7 @@ class Listing < ApplicationRecord
   def price = price_cents && price_cents / 100.0
 
   def price=(value)
-    value = value.to_s.delete(" ,R").strip
-    self.price_cents = value.empty? ? nil : (BigDecimal(value) * 100).round.to_i
-  rescue ArgumentError
-    self.price_cents = -1
+    self.price_cents = Rands.cents(value)
   end
 
   def live? = LIVE_STATES.include?(state)
