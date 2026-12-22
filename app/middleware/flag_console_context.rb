@@ -14,7 +14,7 @@ class FlagConsoleContext
   def call(env)
     request = ActionDispatch::Request.new(env)
     Current.request = request
-    Current.session = Session.find_by(id: request.cookie_jar.signed[:session_id])
+    Current.session = Session.live.find_by(id: request.cookie_jar.signed[:session_id])
     @app.call(env)
   rescue FlagReleaseGuard::Refused => refusal
     key = request.path_info[FEATURE_PATH, :key]

@@ -4,8 +4,9 @@ class Sell::Orders::ReservationsController < Sell::BaseController
   requires_capability "seller.reservations"
 
   def create
-    change_order("Reserved until #{params[:expires_at].present? ? l(time_param(:expires_at), format: :short) : '—'}.") do
-      @order.reserve!(expires_at: time_param(:expires_at), member: Current.user)
+    expires_at = datetime_param(params[:expires_at])
+    change_order("Reserved until #{expires_at ? l(expires_at, format: :short) : '—'}.") do
+      @order.reserve!(expires_at: expires_at, member: Current.user)
     end
   end
 end

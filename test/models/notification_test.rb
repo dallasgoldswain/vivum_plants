@@ -144,4 +144,22 @@ class NotificationTest < ActiveSupport::TestCase
       assert_equal 0, NotificationDelivery.count
     end
   end
+
+  test "one user's error is reported and doesn't stop the digest for the users after them" do
+    travel_to Time.utc(2026, 12, 12, 6, 0) do
+      users = [ @user, users(:manager) ].sort_by(&:id)
+      users.each do |user|
+        user.update!(time_zone: "Africa/Johannesburg")
+        plant = user.plants.create!(display_name: "Hoya", growing_context: "indoor")
+        user.care_schedules.create!(plant: plant, kind: "watering", interval: 7, interval_unit: "day", starts_on: Date.current).start!
+      end
+      broken = users.first
+      job = NotificationDigestJob.new
+      job.define_singleton_method(:care_summary) { |user, date| user == broken ? raise("boom") : super(user, date) }
+
+      assert_error_reported(RuntimeError) { job.perform }
+      assert_empty broken.notifications
+      assert_equal [ "care_due" ], users.last.notifications.map(&:kind)
+    end
+  end
 end

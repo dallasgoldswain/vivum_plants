@@ -3,6 +3,7 @@
 class Plant < ApplicationRecord
   GROWING_CONTEXTS = %w[ indoor terrarium paludarium aquatic outdoor ].freeze
   STATUSES = %w[ active quarantined lost sold gifted archived moved_to_stock ].freeze
+  CHOOSABLE_STATUSES = (STATUSES - %w[ moved_to_stock ]).freeze
   ACTIVE_STATUSES = %w[ active quarantined ].freeze
   TAG_LIMIT = 20
   # Purchased tissue culture stages, in their usual order; any can follow any (TC02, D128).
@@ -57,6 +58,9 @@ class Plant < ApplicationRecord
   def record_id = format("P-%04d", number)
   def to_param = id.to_s
   def active? = ACTIVE_STATUSES.include?(status)
+
+  # The seller stock item that still has this plant on hand (D162).
+  def held_stock_item = StockItem.where(plant_id: id).find { it.totals.on_hand.positive? }
 
   # Status with an effective date and reason, kept as history (PL03).
   def change_status!(new_status, on: Date.current, reason: nil)

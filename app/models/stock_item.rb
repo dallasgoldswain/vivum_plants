@@ -13,6 +13,7 @@ class StockItem < ApplicationRecord
   belongs_to :cover_photo, class_name: "Photo", optional: true
   has_many :balances, class_name: "StockBalance", dependent: :delete_all
   has_many :holds, class_name: "StockHold", dependent: :destroy
+  has_many :current_holds, -> { current }, class_name: "StockHold"
   has_many :movements, class_name: "StockMovement", dependent: :delete_all
   has_many :photos, dependent: :destroy
   has_many :listings, dependent: :destroy
@@ -39,6 +40,10 @@ class StockItem < ApplicationRecord
     query.blank? ? all : where("LOWER(name) LIKE :term OR LOWER(code) LIKE :term OR LOWER(COALESCE(cultivar, '')) LIKE :term OR LOWER(COALESCE(botanical_name, '')) LIKE :term", term: term)
   }
 
+  # What a list loads up front so positions and totals run no queries per item.
+  POSITIONS = [ :current_holds, { balances: :stock_location } ].freeze
+  scope :with_positions, -> { includes(*POSITIONS) }
+
   # Rands in the forms; cents in the database.
   def price = price_cents && price_cents / 100.0
   def price=(value)
@@ -54,15 +59,18 @@ class StockItem < ApplicationRecord
   def label = [ name, cultivar && "‘#{cultivar}’" ].compact.join(" ")
   def form_label = FORMS[form]
 
-  # Balances by location with what's held there: [Stock::Position, …].
+  # Balances by location with what's held there: [Stock::Position, …]. Read fresh unless the
+  # item was loaded with_positions.
   def positions
-    held = holds.current.group(:stock_location_id).sum(:quantity)
-    balances.includes(:stock_location).sort_by { it.stock_location.name.downcase }.map do |balance|
+    preloaded = current_holds.loaded?
+    held = preloaded ? current_holds.group_by(&:stock_location_id).transform_values { it.sum(&:quantity) } : holds.current.group(:stock_location_id).sum(:quantity)
+    (preloaded ? balances : balances.includes(:stock_location)).sort_by { it.stock_location.name.downcase }.map do |balance|
       Stock::Position.new(balance.stock_location, balance.saleable, balance.unavailable, held.fetch(balance.stock_location_id, 0))
     end
   end
 
   def totals = Stock::Position.sum(positions)
+  def position(location) = positions.find { it.location == location } || Stock::Position.new(location, 0, 0, 0)
 
   private
     def assign_code

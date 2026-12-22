@@ -120,4 +120,46 @@ class OrdersTest < ActionDispatch::IntegrationTest
     assert_match "open orders", flash[:alert]
     assert_not @buyer.reload.deleted?
   end
+
+  test "a hold time that isn't a real date is refused" do
+    sign_in_as users(:owner)
+    order = @seller.orders.create!(buyer: @buyer)
+    order.add_line!(item: @pothos, quantity: 1, member: users(:owner))
+
+    post sell_order_reservation_path(order), params: { expires_at: "2026-13-45T10:00" }
+    assert_equal "Choose when the hold ends.", flash[:alert]
+    assert order.reload.draft?
+
+    post sell_stock_item_holds_path(@pothos), params: { location_id: @greenhouse.id, quantity: 1, held_for: "Sam", expires_at: "2026-13-45T10:00" }
+    assert_equal "Choose when the hold ends.", flash[:alert]
+    assert_empty @pothos.holds
+  end
+
+  test "a deadlock saves nothing and asks for another try" do
+    sign_in_as users(:owner)
+    order = @seller.orders.create!(buyer: @buyer)
+    Order.define_method(:cancel!) { |**| raise ActiveRecord::Deadlocked, "deadlock detected" }
+
+    post sell_order_cancellation_path(order), params: { reason: "Changed mind" }
+    assert_redirected_to root_path
+    assert_match "nothing was saved", flash[:alert]
+  ensure
+    Order.remove_method(:cancel!)
+  end
+
+  test "jobs queued in a transaction go out only once it commits" do
+    assert_no_enqueued_jobs do
+      Order.transaction do
+        ExpireStockHoldsJob.perform_later
+        PasswordsMailer.reset(users(:owner)).deliver_later
+        raise ActiveRecord::Rollback
+      end
+    end
+    assert_enqueued_jobs(2) do
+      Order.transaction do
+        ExpireStockHoldsJob.perform_later
+        PasswordsMailer.reset(users(:owner)).deliver_later
+      end
+    end
+  end
 end

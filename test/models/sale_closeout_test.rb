@@ -112,7 +112,26 @@ class SaleCloseoutTest < ActiveSupport::TestCase
     assert_equal [ 3, 3_333 ], @session.orders.sole.lines.sole.slice(:quantity, :unit_price_cents).values
   end
 
+  test "settling an ordered result locks the order, the item, then the result, as cancelling the order does" do
+    lot = win(@monstera, @sam, 45_000)
+    claim = claim(@pothos, @lee, 1)
+    @session.closeout.create_orders!(@owner)
+
+    assert_locked_in_order("orders", "stock_items", "sale_lots") { lot.reload.return_to_stock!(member: @owner) }
+    assert_locked_in_order("orders", "stock_items", "sale_claims") { claim.reload.return_to_stock!(member: @owner) }
+
+    cancelled = win(@alocasia, @sam, 30_000)
+    @session.closeout.create_orders!(@owner)
+    order = OrderLine.holding(cancelled.stock_hold_id).order
+    assert_locked_in_order("orders", "stock_items", "sale_lots") { order.cancel!(reason: "Changed mind", member: @owner) }
+  end
+
   private
+    def assert_locked_in_order(*tables, &)
+      locks = capture_sql(&).filter_map { it[/FROM "(\w+)".*FOR UPDATE/m, 1] }
+      assert_equal tables, locks.uniq & tables
+    end
+
     def stock(kind:, name:, code:, quantity:)
       @seller.stock_items.create!(kind: kind, name: name, code: code, price_cents: 8_500).tap { Stock::Ledger.new(it, member: @owner).receive!(quantity: quantity, location: @shelf) }
     end

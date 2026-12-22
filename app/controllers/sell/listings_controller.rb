@@ -7,7 +7,7 @@ class Sell::ListingsController < Sell::BaseController
 
   def index
     authorize! Listing
-    listings = authorized_scope(Listing.all).includes(stock_item: :balances).newest_first
+    listings = authorized_scope(Listing.all).includes(stock_item: StockItem::POSITIONS).newest_first
     @filter = params[:filter].presence_in(FILTERS) || "live"
     listings = @filter == "sold_out" ? listings.active : listings.where(state: @filter == "live" ? Listing::LIVE_STATES : @filter)
     listings = listings.where("LOWER(title) LIKE :q OR LOWER(reference) LIKE :q", q: "%#{Listing.sanitize_sql_like(params[:q].downcase)}%") if params[:q].present?

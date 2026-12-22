@@ -37,6 +37,15 @@ class InvitationsTest < ActionDispatch::IntegrationTest
     assert invitation.seller? && invitation.role_owner?
     assert_equal operator, invitation.invited_by
 
+    get madmin_invitations_path
+    assert_response :success
+    assert_select "a[href=?]", new_madmin_invitation_path
+    get madmin_invitation_path(invitation)
+    assert_response :success
+    assert_select "input[name=invite_link]"
+    get new_madmin_invitation_path
+    assert_response :success
+
     post revoke_madmin_invitation_path(invitation)
     assert_equal "revoked", invitation.reload.status
   end
@@ -168,5 +177,15 @@ class InvitationsTest < ActionDispatch::IntegrationTest
 
     get sell_root_path
     assert_redirected_to new_consent_acceptance_path
+  end
+
+  test "an owner can't resend an invite that's been used" do
+    invitation = staff_invite
+    invitation.update_columns(accepted_at: Time.current)
+    sign_in_as users(:owner)
+
+    assert_no_emails { post resend_sell_invitation_path(invitation) }
+    assert_redirected_to sell_members_path
+    assert_equal "This invite has already been used or cancelled.", flash[:alert]
   end
 end

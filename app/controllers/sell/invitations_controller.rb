@@ -18,6 +18,8 @@ class Sell::InvitationsController < Sell::BaseController
   def resend
     @invitation.resend!
     redirect_to sell_members_path, notice: "Invite sent again. Earlier links no longer work."
+  rescue Invitation::NotAcceptable => error
+    redirect_to sell_members_path, alert: error.message
   end
 
   def destroy

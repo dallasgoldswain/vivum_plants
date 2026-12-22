@@ -26,6 +26,15 @@ class ApplicationController < ActionController::Base
     end
   end
 
+  # Two people changed the same records at once and the database undid this one whole.
+  rescue_from ActiveRecord::Deadlocked do |error|
+    Rails.error.report(error, handled: true)
+    respond_to do |format|
+      format.html { redirect_back_or_to root_path, alert: "Someone else was changing this at the same moment, so nothing was saved. Try again." }
+      format.any { head :service_unavailable }
+    end
+  end
+
   private
     def use_time_zone(&action)
       user = Current.user
@@ -40,5 +49,12 @@ class ApplicationController < ActionController::Base
       Date.iso8601(value.to_s)
     rescue Date::Error
       Date.current
+    end
+
+    # A date and time from a form, or nil when it's missing or not a real time.
+    def datetime_param(value)
+      Time.zone.parse(value.to_s)
+    rescue ArgumentError
+      nil
     end
 end

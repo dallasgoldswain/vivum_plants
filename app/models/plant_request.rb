@@ -57,7 +57,7 @@ class PlantRequest < ApplicationRecord
     return [] if terms.empty?
 
     clauses = terms.map { "LOWER(name || ' ' || COALESCE(cultivar, '') || ' ' || COALESCE(botanical_name, '')) LIKE ?" }
-    items = seller.stock_items.active.where(clauses.join(" OR "), *terms.map { "%#{StockItem.sanitize_sql_like(it)}%" }).to_a
+    items = seller.stock_items.active.where(clauses.join(" OR "), *terms.map { "%#{StockItem.sanitize_sql_like(it)}%" }).with_positions.to_a
     items.filter_map { |item| (available = item.totals.available).positive? && [ item, available ] }
          .sort_by { |item, available| [ -fit_score(item, available), item.name.downcase ] }
          .first(limit)

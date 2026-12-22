@@ -18,13 +18,19 @@ class InvitationResource < Madmin::Resource
     if invitation.pending?
       # The link can be shared anywhere (e.g. WhatsApp): only the invited email can accept it.
       safe_join([
-        text_field_tag(:invite_link, invitation_url(invitation.acceptance_token), readonly: true, autocomplete: "off", aria: { label: "Invite link" }, onclick: "this.select()", size: 40),
+        text_field_tag(:invite_link, invitation_url(invitation.acceptance_token), readonly: true, autocomplete: "off", aria: { label: "Invite link" }, size: 40),
         button_to("Resend", resend_madmin_invitation_path(invitation), class: "btn btn-secondary"),
         button_to("Revoke", revoke_madmin_invitation_path(invitation), class: "btn btn-danger", data: { turbo_confirm: "Revoke this invite? Its link stops working." })
       ])
     end
   end
 
+  # Read-only hides Madmin's Edit and Delete, which invites have no routes for, and its New too.
+  collection_action do
+    link_to "New invitation", new_madmin_invitation_path, class: "btn btn-secondary"
+  end
+
+  def self.readonly? = true
   def self.readonly_for?(record) = record&.persisted? || false
   def self.default_sort_column = "created_at"
   def self.default_sort_direction = "desc"

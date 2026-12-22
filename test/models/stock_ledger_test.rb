@@ -118,6 +118,30 @@ class StockLedgerTest < ActiveSupport::TestCase
     assert_raises(ActiveRecord::ReadOnlyRecord) { item.movements.sole.update!(quantity: 9) }
   end
 
+  test "a count must be a whole number: blank or words never empty the stock" do
+    pothos = @seller.stock_items.create!(kind: "batch", name: "Pothos")
+    ledger = Stock::Ledger.new(pothos, member: users(:owner))
+    ledger.receive!(quantity: 5, location: @greenhouse)
+    before = pothos.reload.totals.on_hand
+
+    [ "", nil, "abc", "1.5", "-1" ].each do |counted|
+      assert_raises(Stock::Ledger::Refused) { ledger.count!(counted: counted, location: @greenhouse, reason: "Count") }
+    end
+    assert_equal before, pothos.reload.totals.on_hand
+  end
+
+  test "totals are the same loaded for a list as read one by one" do
+    pothos = @seller.stock_items.create!(kind: "batch", name: "Pothos")
+    ledger = Stock::Ledger.new(pothos, member: users(:owner))
+    ledger.receive!(quantity: 4, location: @greenhouse)
+    ledger.hold!(quantity: 1, location: @greenhouse, held_for: "Sam", expires_at: 1.hour.from_now)
+
+    assert_equal pothos.reload.totals, StockItem.with_positions.find(pothos.id).totals
+    travel 2.hours do
+      assert_equal 0, StockItem.with_positions.find(pothos.id).totals.held
+    end
+  end
+
   private
     def batch = @item = @seller.stock_items.create!(kind: "batch", name: "Pothos N'Joy", price: "85")
     def ledger(item = @item) = Stock::Ledger.new(item, member: @member)

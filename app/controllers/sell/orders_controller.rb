@@ -23,7 +23,7 @@ class Sell::OrdersController < Sell::BaseController
   end
 
   def show
-    @items = Current.seller.stock_items.active.includes(:balances, :listings).by_name
+    @items = Current.seller.stock_items.active.with_positions.includes(:listings).by_name
     @locations = Current.seller.stock_locations.where(archived_at: nil).order(:name)
     @addresses = @order.buyer.deleted? ? [] : @order.buyer.addresses
   end

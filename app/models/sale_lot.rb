@@ -47,6 +47,7 @@ class SaleLot < ApplicationRecord
   def open!(member:)
     transaction do
       sale_session.lock!
+      stock_item.lock!
       lock!
       return self if open?
       raise SaleSession::Refused, "The session isn't live." unless sale_session.live?
@@ -70,8 +71,7 @@ class SaleLot < ApplicationRecord
     refuse_uneven!(price_cents)
     refuse_uneven!(backup_bid_cents) if backup
 
-    transaction do
-      lock!
+    locked do
       return self if won?
       raise SaleSession::Refused, "#{label} isn't open." unless open?
 
@@ -87,8 +87,7 @@ class SaleLot < ApplicationRecord
 
   # Passing releases the lot's hold once (LS02).
   def pass!(member:)
-    transaction do
-      lock!
+    locked do
       return self if passed?
       raise SaleSession::Refused, "#{label} isn't open." unless open?
 
@@ -102,8 +101,7 @@ class SaleLot < ApplicationRecord
   # After a missed payment, within the backup window: the backup bidder gets the units at
   # their bid with a fresh deadline (LS03, D213). There's still only one hold.
   def transfer_to_backup!(member:)
-    transaction do
-      lock!
+    locked do
       return self if transferred?
       raise SaleSession::Refused, "#{label} can go to the backup bidder only after a missed payment, within the backup window." unless offer_to_backup?
 
@@ -120,8 +118,7 @@ class SaleLot < ApplicationRecord
 
   # The units go back up as a new lot in the same session (D213).
   def relist!(member:)
-    transaction do
-      lock!
+    locked(sale_session) do
       raise SaleSession::Refused, "Only a won lot can be relisted." unless won?
       raise SaleSession::Refused, "The session is closed; return the stock instead." if sale_session.closed?
 
@@ -131,8 +128,7 @@ class SaleLot < ApplicationRecord
   end
 
   def return_to_stock!(member:)
-    transaction do
-      lock!
+    locked do
       return self if returned?
       raise SaleSession::Refused, "Only a won lot can be returned to stock." unless won?
 
@@ -157,6 +153,18 @@ class SaleLot < ApplicationRecord
   end
 
   private
+    # Locks in the order every stock change uses: the order, the item, then the lot. Taking
+    # them in another order could deadlock with an order being cancelled at the same moment.
+    def locked(first = nil)
+      transaction do
+        first&.lock!
+        OrderLine.holding(stock_hold_id)&.order&.lock!
+        stock_item.lock!
+        lock!
+        yield
+      end
+    end
+
     # A lot's bid is for all its plants; the order line needs an exact price each.
     def refuse_uneven!(cents)
       return if quantity == 1 || cents.nil? || (cents % quantity).zero?

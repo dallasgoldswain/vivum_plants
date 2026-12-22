@@ -6,6 +6,7 @@ class SaleClaimItem < ApplicationRecord
   belongs_to :stock_item
   belongs_to :stock_location
   has_many :claims, -> { order(:id) }, class_name: "SaleClaim", dependent: :delete_all, inverse_of: :claim_item
+  has_many :waitlist, -> { waitlisted.order(:position) }, class_name: "SaleClaim", inverse_of: :claim_item
 
   validates :price_cents, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
 
@@ -15,8 +16,7 @@ class SaleClaimItem < ApplicationRecord
 
   def label = "##{number}"
   def removed? = removed_at.present?
-  def available = Stock::Ledger.new(stock_item, member: nil).position(stock_location).available
-  def waitlist = claims.waitlisted.reorder(:position)
+  def available = stock_item.position(stock_location).available
   def next_waiting = waitlist.first
 
   # Stock has come back for the first person waiting (D215): the host offers it on a tap.

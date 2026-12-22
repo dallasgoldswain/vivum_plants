@@ -45,4 +45,22 @@ class AccountExportTest < ActiveSupport::TestCase
     assert_not request.reload.export_file.attached?
     assert_not request.downloadable?
   end
+
+  test "a failed export is closed, so the user can ask again" do
+    request = users(:collector).data_requests.create!(kind: "export")
+    job = ExportAccountJob.new(request)
+    job.define_singleton_method(:prepare) { |_| raise "disk full" }
+
+    assert_raises(RuntimeError) { job.perform(request) }
+    assert request.reload.declined?
+    assert users(:collector).data_requests.create(kind: "export").persisted?
+  end
+
+  test "an export left open by a killed job stops blocking after an hour" do
+    users(:collector).data_requests.create!(kind: "export")
+
+    travel 61.minutes do
+      assert users(:collector).data_requests.create(kind: "export").persisted?
+    end
+  end
 end

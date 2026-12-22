@@ -73,8 +73,12 @@ class SaleClaim < ApplicationRecord
   end
 
   private
+    # Locks the order, the item, then the claim, as an order's own changes do.
     def settle!(member, state, from:)
-      with_lock do
+      transaction do
+        OrderLine.holding(stock_hold_id)&.order&.lock!
+        stock_item.lock!
+        lock!
         return self if self.state == state
         raise SaleSession::Refused, "That claim is #{self.state}." unless self.state == from
 

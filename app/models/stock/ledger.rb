@@ -39,11 +39,12 @@ class Stock::Ledger
 
   # A count of saleable units at a location becomes an adjustment for the difference (D160).
   def count!(counted:, location:, reason:)
-    raise Refused, "Enter a count of 0 or more." if counted.to_i.negative?
+    counted = Integer(counted.to_s.strip, 10, exception: false)
+    raise Refused, "Enter a count of 0 or more." if counted.nil? || counted.negative?
 
     transaction do
       current = item.balances.find_by(stock_location: location)&.saleable.to_i
-      delta = counted.to_i - current
+      delta = counted - current
       raise Refused, "That matches what's recorded; nothing to adjust." if delta.zero?
 
       change(location, saleable: delta)

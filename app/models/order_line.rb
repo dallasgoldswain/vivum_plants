@@ -22,6 +22,9 @@ class OrderLine < ApplicationRecord
   validates :agreed_price_cents, :unit_price_cents, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
   validates :price_reason, :cancel_reason, length: { maximum: 200 }
 
+  # The active line that holds a won lot's or claim's stock, if it's on an order yet.
+  def self.holding(stock_hold_id) = (active.find_by(stock_hold_id: stock_hold_id) if stock_hold_id)
+
   def total_cents = quantity * unit_price_cents
   def price_changed? = unit_price_cents != agreed_price_cents
   def returned_quantity = returns.sum(&:quantity)

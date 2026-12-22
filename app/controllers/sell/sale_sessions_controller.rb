@@ -18,7 +18,7 @@ class Sell::SaleSessionsController < Sell::BaseController
 
   def show
     @lots = @sale_session.lots.includes(:stock_item, :stock_location, :stock_hold)
-    @claim_items = @sale_session.claim_items.includes(:stock_item, :stock_location, claims: :stock_hold)
+    @claim_items = @sale_session.claim_items.includes(:stock_location, claims: :stock_hold, stock_item: StockItem::POSITIONS)
     @items = Current.seller.stock_items.active.by_name
     @locations = Current.seller.stock_locations.where(archived_at: nil).order(:name)
   end

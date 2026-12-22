@@ -33,6 +33,12 @@ module ActiveSupport
     # Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
     fixtures :all
 
-    # Add more helper methods to be used by all tests here...
+    # The SQL the block runs, leaving out schema lookups and cached queries.
+    def capture_sql(&)
+      queries = []
+      record = ->(*, payload) { queries << payload[:sql] unless payload[:name] == "SCHEMA" || payload[:cached] }
+      ActiveSupport::Notifications.subscribed(record, "sql.active_record", &)
+      queries
+    end
   end
 end

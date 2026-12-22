@@ -1,0 +1,5 @@
+<%# Madmin's own partial, with the nonce our content security policy needs on inline scripts. %>
+<%= javascript_importmap_tags "application", importmap: Madmin.importmap %>
+<%= javascript_tag 'import "trix"', type: "module", nonce: true if defined?(::Trix) || Rails.gem_version < Gem::Version.new("8.1.0.beta1") %>
+<%= javascript_tag 'import "lexxy"', type: "module", nonce: true if defined?(::Lexxy) %>
+<%= stylesheet_link_tag *Madmin.stylesheets, "data-turbo-track": "reload" %>

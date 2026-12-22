@@ -152,6 +152,25 @@ class PlantsTest < ActionDispatch::IntegrationTest
     assert_match "vivum-pages", response.body
   end
 
+  test "a plant in a business's stock keeps its status until it leaves there" do
+    owner = users(:owner)
+    plant = owner.plants.create!(display_name: "Hoya", growing_context: "indoor")
+    seller = sellers(:fern_and_frond)
+    item = Stock::Transfer.from_plant!(plant, seller: seller, location: seller.stock_locations.create!(name: "Shelf"), member: owner)
+    sign_in_as owner
+
+    post plant_status_changes_path(plant), params: { plant_status_change: { status: "active" } }
+    assert_match "stock as #{item.code}", flash[:alert]
+    assert_equal "moved_to_stock", plant.reload.status
+
+    Stock::Ledger.new(item, member: owner).to_collection!
+    post plant_status_changes_path(plant), params: { plant_status_change: { status: "gifted" } }
+    assert_equal "gifted", plant.reload.status
+
+    post plant_status_changes_path(plant), params: { plant_status_change: { status: "moved_to_stock" } }
+    assert_equal "gifted", plant.reload.status
+  end
+
   private
     def photo_upload
       Rack::Test::UploadedFile.new(file_fixture("leaf.jpg"), "image/jpeg")

@@ -135,7 +135,8 @@
                   autocomplete="off"
                   value="<%= invitation_url(invitation.acceptance_token) %>"
                   aria-label="Invite link for <%= invitation.email_address %>"
-                  onclick="this.select()"
+                  data-controller="select-text"
+                  data-action="click->select-text#select"
                 >
               </li>
             <% end %>

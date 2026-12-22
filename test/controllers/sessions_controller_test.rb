@@ -39,4 +39,12 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_session_path
     assert_empty cookies[:session_id]
   end
+
+  test "a browser unused for 30 days has to sign in again (D318)" do
+    sign_in_as User.take
+    travel 31.days do
+      get root_path
+      assert_redirected_to new_session_path
+    end
+  end
 end

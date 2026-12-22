@@ -8,8 +8,7 @@ class Sell::StockItems::HoldsController < Sell::BaseController
 
   def create
     location = location_param or return back_to_item(alert: "Choose a location.")
-    expires_at = Time.zone.parse(params[:expires_at].to_s) if params[:expires_at].present?
-    ledger.hold!(quantity: params[:quantity].to_i, location: location, held_for: params[:held_for], expires_at: expires_at, **holder)
+    ledger.hold!(quantity: params[:quantity].to_i, location: location, held_for: params[:held_for], expires_at: datetime_param(params[:expires_at]), **holder)
     back_to_item(notice: "Held.")
   rescue Stock::Ledger::Refused => error
     back_to_item(alert: error.message)

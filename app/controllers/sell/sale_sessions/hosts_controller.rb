@@ -8,6 +8,6 @@ class Sell::SaleSessions::HostsController < Sell::BaseController
     @lots = @sale_session.lots.includes(:stock_item)
     @open_lot = @lots.find(&:open?)
     @next_lot = @lots.find(&:queued?)
-    @claim_items = @sale_session.claim_items.active.includes(:stock_item, :stock_location)
+    @claim_items = @sale_session.claim_items.active.includes(:stock_location, :waitlist, stock_item: StockItem::POSITIONS)
   end
 end

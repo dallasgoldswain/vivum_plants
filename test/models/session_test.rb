@@ -16,4 +16,27 @@ class SessionTest < ActiveSupport::TestCase
 
     assert_nil session.membership
   end
+
+  test "a session ends after 30 days without use, and visits keep it going (D318)" do
+    session = users(:packer).sessions.create!
+
+    travel 29.days do
+      assert_equal session, Session.resume(session.id)
+    end
+    travel 58.days do
+      assert_equal session, Session.resume(session.id)
+    end
+    travel 89.days do
+      assert_nil Session.resume(session.id)
+      Session.purge_idle!
+      assert_not Session.exists?(session.id)
+    end
+  end
+
+  test "a visit is noted at most once a day" do
+    session = users(:packer).sessions.create!
+
+    travel(2.hours) { assert_no_changes(-> { session.reload.updated_at }) { Session.resume(session.id) } }
+    assert_nil Session.resume(nil)
+  end
 end

@@ -1618,6 +1618,14 @@ text changed but keeps its draft version; the attorney-reviewed version will be 
 The Docker image build with the PGDG client wasn't run here (Docker was stopped); the first
 `kamal setup` will show it.
 
+**Review fixes (2026-12-22):** Sessions end after 30 days without use (D318). Pages send a
+content security policy: scripts only from the app or with the page's nonce, so a new inline
+script needs `nonce: true` and `onclick` attributes don't run. Jobs and emails queued in a
+transaction wait for it to commit. Stock changes lock the order, the item, then the lot or
+claim; if the database still finds a deadlock, the member is asked to try again and jobs
+retry. Lists of stock load `StockItem.with_positions`, and `query_counts_test.rb` fails when a
+page starts querying per item.
+
 **Rollout checklist:**
 - [ ] Hetzner server with backups, DNS, GitHub token, R2 bucket, age key, uptime check
 - [ ] Credentials filled in (runbook) and VAPID keys generated

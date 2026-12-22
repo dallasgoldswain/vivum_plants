@@ -70,7 +70,7 @@ standard contractual clauses. Hosting moves to a South African server before pub
 | Accounts | While open; deletion after a 30-day grace leaves an anonymised tombstone (D69, D70) | Built |
 | Consent records | 2 years after the account closes, as proof (D70) | Confirm (O13) |
 | Audit log | 2 years (D52) | Confirm (O14) |
-| Sessions | Until signed out or expired | Built |
+| Sessions | Until signed out, or 30 days without use (D318) | Built |
 | Notifications and delivery records | 90 days (D299) | Built |
 | Error records | 90 days after last seen (D312) | Built |
 | Backups | Server backups 7 days; offsite daily 14 days, monthly 6 months (D311) | Confirm (O5) |

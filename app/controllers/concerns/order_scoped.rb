@@ -23,6 +23,4 @@ module OrderScoped
     rescue Order::Reserving::Refused => error
       back_to_order(alert: error.message)
     end
-
-    def time_param(name) = (Time.zone.parse(params[name].to_s) if params[name].present?)
 end

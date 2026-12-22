@@ -3,6 +3,7 @@
 # the form on Settings → Privacy and are worked by operators in Madmin.
 class DataRequest < ApplicationRecord
   RESPONSE_TIME = 30.days # O13: confirm with the attorney
+  EXPORT_STALLED_AFTER = 1.hour # an export whose job was killed no longer blocks a new one
   EXPORT_TTL = 7.days # D68: how long an export can be downloaded
   FORM_KINDS = %w[ access correction objection other ].freeze
   CLOSED_STATUSES = %w[ completed declined cancelled ].freeze
@@ -52,7 +53,7 @@ class DataRequest < ApplicationRecord
 
   private
     def one_export_at_a_time
-      if export? && user && DataRequest.export.open.where(user: user).exists?
+      if export? && user && DataRequest.export.open.where(user: user, created_at: EXPORT_STALLED_AFTER.ago..).exists?
         errors.add(:base, "An export is already being prepared.")
       end
     end

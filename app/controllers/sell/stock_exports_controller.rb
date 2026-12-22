@@ -18,7 +18,7 @@ class Sell::StockExportsController < Sell::BaseController
     def items_csv
       CsvExport.generate do |csv|
         csv << %w[ code kind name cultivar botanical_name size price cost currency saleable unavailable held available archived ]
-        Current.seller.stock_items.includes(:balances).by_name.each do |item|
+        Current.seller.stock_items.with_positions.by_name.each do |item|
           totals = item.totals
           csv << [ item.code, item.kind, item.name, item.cultivar, item.botanical_name, item.size, item.price, item.cost, item.currency, totals.saleable, totals.unavailable, totals.held, totals.available, item.archived? ]
         end
@@ -28,7 +28,7 @@ class Sell::StockExportsController < Sell::BaseController
     def listings_csv
       CsvExport.generate do |csv|
         csv << %w[ reference code title price listed_quantity available state created_at ended_at ]
-        Current.seller.listings.includes(stock_item: :balances).order(:number).each do |listing|
+        Current.seller.listings.includes(stock_item: StockItem::POSITIONS).order(:number).each do |listing|
           csv << [ listing.reference, listing.stock_item.code, listing.title, listing.price, listing.listed_quantity, listing.available, listing.display_state, listing.created_at.iso8601, listing.ended_at&.iso8601 ]
         end
       end
