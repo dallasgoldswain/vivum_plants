@@ -195,7 +195,7 @@ class OfflineTest < ApplicationSystemTestCase
     sign_in
 
     visit plants_path
-    assert page.evaluate_async_script("navigator.serviceWorker.ready.then(() => arguments[0](true))")
+    wait_for_worker offline: "on"
     visit plants_path
     visit plant_path(plants(:anubias))
     visit environment_path(environments(:shelf))
@@ -225,13 +225,7 @@ class OfflineTest < ApplicationSystemTestCase
     sign_in
 
     visit plants_path
-    page.evaluate_async_script("navigator.serviceWorker.ready.then(() => arguments[0](true))")
-    # A worker left over with offline on hands over through the update banner (D306).
-    if page.has_css?("#app-update", wait: 2)
-      click_on "Refresh"
-      assert_no_css "#app-update"
-    end
-    assert page.evaluate_async_script("navigator.serviceWorker.ready.then((r) => arguments[0](r.active.scriptURL.endsWith('offline=off')))")
+    wait_for_worker offline: "off"
     visit plants_path
     visit plant_path(plants(:anubias))
     assert_not page.evaluate_async_script("caches.has('vivum-pages-v2').then(arguments[0])")
@@ -286,6 +280,19 @@ class OfflineTest < ApplicationSystemTestCase
   end
 
   private
+    # A worker left over from an earlier test with the other offline setting hands over through
+    # the update banner (D306). The new one is downloaded first, so on a slow machine the banner
+    # comes late.
+    def wait_for_worker(offline:)
+      deadline = 20.seconds.from_now
+      until page.evaluate_async_script("const [query, done] = arguments; navigator.serviceWorker.ready.then((r) => done(r.active.scriptURL.endsWith(query)))", "offline=#{offline}")
+        flunk "the worker with offline=#{offline} never took over" if deadline.past?
+        next unless page.has_css?("#app-update", wait: 1)
+        click_on "Refresh"
+        assert_no_css "#app-update"
+      end
+    end
+
     def sign_in
       visit new_session_path
       fill_in "Email", with: users(:collector).email_address

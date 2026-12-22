@@ -19,16 +19,19 @@ function offer(worker) {
   banner.querySelector("button").onclick = () => worker.postMessage("skip-waiting")
 }
 
+function offerOnceInstalled(worker) {
+  worker?.addEventListener("statechange", () => {
+    if (worker.state === "installed" && navigator.serviceWorker.controller) offer(worker)
+  })
+}
+
 if ("serviceWorker" in navigator) {
   const offline = document.querySelector("meta[name=vivum-offline]")?.content || "on"
   navigator.serviceWorker.register(`/service-worker.js?offline=${offline}`, { scope: "/" }).then((registration) => {
     if (registration.waiting && navigator.serviceWorker.controller) offer(registration.waiting)
-    registration.addEventListener("updatefound", () => {
-      const worker = registration.installing
-      worker?.addEventListener("statechange", () => {
-        if (worker.state === "installed" && navigator.serviceWorker.controller) offer(worker)
-      })
-    })
+    // An update another page started may still be installing; "updatefound" won't fire again for it.
+    offerOnceInstalled(registration.installing)
+    registration.addEventListener("updatefound", () => offerOnceInstalled(registration.installing))
   })
 
   // Reload once a new version takes over, but not when the first one starts controlling the page.
