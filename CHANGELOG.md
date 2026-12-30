@@ -465,7 +465,7 @@ Unreleased. Reference PRD requirement or decision IDs (e.g. SO02, D35) where the
   clears its caches, and `offline_form_controller` says the device is offline instead of
   queueing, while already-queued entries still sync. New versions no longer `skipWaiting` on
   install: a "new version is ready" banner (`#app-update`) hands over on Refresh, and pages
-  without it hand over at once. The install card (`install_card_controller`, on Today and the
+  without it leave it waiting. The install card (`install_card_controller`, on Today and the
   Sell home) uses the browser's `beforeinstallprompt`, shows Add to Home Screen steps on iOS,
   hides for 30 days on Not now, and inside the installed app becomes a one-time push card;
   push subscribing moved to `lib/push.js`. Cache names move to v2. `client.pwa` and
@@ -504,6 +504,11 @@ Unreleased. Reference PRD requirement or decision IDs (e.g. SO02, D35) where the
 
 - Layout `<body>` offline-sync attributes rewritten for the Herb rule against ERB output in
   attribute position.
+- A new version found on the sign-in page took over at once and reloaded whatever page was open
+  by then, which could cancel the next page someone opened after signing in. It now waits, and
+  the "new version is ready" banner offers it after signing in, also on pages opened through
+  Turbo (D306). This was behind the offline browser test that failed now and then in CI.
+- Security advisories: bootsnap 1.27.1, nokogiri 1.19.8 and pdf-reader 2.18.0.
 
 ### Configuration
 
