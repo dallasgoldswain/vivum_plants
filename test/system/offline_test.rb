@@ -239,6 +239,23 @@ class OfflineTest < ApplicationSystemTestCase
     assert_equal "Offline note", find_field("Note").value, "what was typed is kept"
   end
 
+  # A takeover reloads the page. From sign-in it could land on the next page and cancel wherever
+  # the person was going, so the new version waits for the banner on the page after it.
+  test "a new version found on the sign-in page waits, and is offered after signing in (D306)" do
+    sign_in
+    visit plants_path
+    wait_for_worker offline: "on"
+    click_on "Sign out", match: :first
+    assert_text "Sign in"
+    Flipper.disable("client.offline_queue")
+
+    sign_in
+    assert_css "#app-update", wait: 10
+    assert worker_is?(offline: "on"), "the new version took over without being asked"
+
+    wait_for_worker offline: "off"
+  end
+
   test "scaling a recipe works offline" do
     sign_in
     visit recipe_path(recipes(:aroid_mix))
@@ -282,15 +299,20 @@ class OfflineTest < ApplicationSystemTestCase
   private
     # A worker left over from an earlier test with the other offline setting hands over through
     # the update banner (D306). The new one is downloaded first, so on a slow machine the banner
-    # comes late.
+    # comes late. After Refresh, Chrome can hold the page for a second or more while the new worker
+    # starts.
     def wait_for_worker(offline:)
       deadline = 20.seconds.from_now
-      until page.evaluate_async_script("const [query, done] = arguments; navigator.serviceWorker.ready.then((r) => done(r.active.scriptURL.endsWith(query)))", "offline=#{offline}")
+      until worker_is?(offline:)
         flunk "the worker with offline=#{offline} never took over" if deadline.past?
         next unless page.has_css?("#app-update", wait: 1)
         click_on "Refresh"
-        assert_no_css "#app-update"
+        assert_no_css "#app-update", wait: 10
       end
+    end
+
+    def worker_is?(offline:)
+      page.evaluate_async_script("const [query, done] = arguments; navigator.serviceWorker.ready.then((r) => done(r.active.scriptURL.endsWith(query)))", "offline=#{offline}")
     end
 
     def sign_in
