@@ -11,7 +11,7 @@ Unreleased. Reference PRD requirement or decision IDs (e.g. SO02, D35) where the
 
 ### Added
 
-- Rails 8.1 application on Ruby 4.0 and PostgreSQL 18, with Solid Queue, Solid Cache and
+- Rails 8.1 application on Ruby 4.1 and PostgreSQL 18, with Solid Queue, Solid Cache and
   Solid Cable each in their own database in development and production; jobs run inside
   Puma in development (D41).
 - Authentication from the Rails 8 generator, extended with sign-up, email verification and
@@ -513,6 +513,9 @@ Unreleased. Reference PRD requirement or decision IDs (e.g. SO02, D35) where the
   clears its waiting entries. When an offline test fails, it prints what the page was doing
   (`test/test_helpers/offline_report.rb`), without cookies, tokens or field contents.
 - Security advisories: bootsnap 1.27.2, nokogiri 1.20.0 and pdf-reader 2.19.0.
+- Ruby 4.1.0 everywhere: `mise.toml` said "latest" while CI and production used 4.0.10. The
+  production image now leaves out the test gems too (`BUNDLE_WITHOUT`): one of them, rubydex, has no
+  build for Ruby 4.1 yet and would need Rust in the image.
 
 ### Configuration
 
