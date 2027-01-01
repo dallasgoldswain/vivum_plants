@@ -11,7 +11,7 @@ Update `CHANGELOG.md` with every change, and `WHATS_NEW.md` whenever users would
 
 ## Stack
 
-- Ruby 4.0.7 (`.ruby-version`), Rails 8.1
+- Ruby 4.1.0, Rails 8.1. Change the version in `.ruby-version`, `mise.toml`, `Dockerfile` and `.devcontainer/Dockerfile` together. Until rubydex (used by ArchSpec) ships a build for Ruby 4.1, `bundle install` compiles it, which needs Rust 1.99.1 or newer
 - PostgreSQL 18
 - Hotwire (Turbo, Stimulus) with importmap; PWA and Hotwire Native clients planned
 - Tailwind CSS v4 (`tailwindcss-rails`, standalone CLI, no Node) with BasecoatUI 0.3.11 components, themed to the [VIVUM Labs Design System](https://claude.ai/artifact/MhirAvmvZEph7unauXUNjM)
