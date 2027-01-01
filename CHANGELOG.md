@@ -508,6 +508,10 @@ Unreleased. Reference PRD requirement or decision IDs (e.g. SO02, D35) where the
   by then, which could cancel the next page someone opened after signing in. It now waits, and
   the "new version is ready" banner offers it after signing in, also on pages opened through
   Turbo (D306). This was behind the offline browser test that failed now and then in CI.
+- An offline browser test tapped Discard while the page was still redrawing, missed it, and left an
+  entry waiting that failed the next test too. It now waits for the redraw, and every offline test
+  clears its waiting entries. When an offline test fails, it prints what the page was doing
+  (`test/test_helpers/offline_report.rb`), without cookies, tokens or field contents.
 - Security advisories: bootsnap 1.27.2, nokogiri 1.20.0 and pdf-reader 2.19.0.
 
 ### Configuration

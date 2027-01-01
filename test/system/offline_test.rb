@@ -1,8 +1,11 @@
 require "application_system_test_case"
+require "test_helpers/offline_report"
 
 # OF02, D84, D94, D102, AT12: observations and readings saved offline are queued, shown as
 # waiting, and sent once when the connection returns. Run in headless Chrome (bin/ci).
 class OfflineTest < ApplicationSystemTestCase
+  include OfflineReport
+
   setup do
     %w[ collection.plants collection.media collection.environments collection.measurements substrate.ingredients substrate.recipes substrate.scaling care.logs care.reminders care.shared_maintenance client.pwa client.offline_queue ].each { Flipper.enable(it) }
     users(:collector).update!(whats_new_seen_at: Time.current)
@@ -84,6 +87,10 @@ class OfflineTest < ApplicationSystemTestCase
     page.driver.browser.network_conditions = { offline: false, latency: 0, throughput: 0 }
     page.execute_script("window.dispatchEvent(new Event('online'))")
     assert_text "What this belongs to is no longer there.", wait: 10
+    # Sending an entry redraws the page, which moves Discard. A tap during that misses it, so wait
+    # for the sent entry on the timeline and for both lists of waiting entries.
+    assert_css "#timeline", text: "Still sent", wait: 10
+    assert_button "Discard", count: 2
     assert_equal [ "Still sent" ], CareEvent.pluck(:note)
 
     click_on "Discard", match: :first
